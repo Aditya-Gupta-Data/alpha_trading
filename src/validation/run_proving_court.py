@@ -201,8 +201,9 @@ def chain_from_lake(symbol_display: str, day: str, today: date = None) -> dict |
     sell_px, _ = op._leg_fill(chain, sell, "ce", "SELL")
     if not buy_px or not sell_px:
         return None
-    lot = (op.LOT_SIZES.get(symbol_display) or op.EQUITY_OPTION_UNDERLYINGS.get(symbol_display)
-           or lot_size_from_chain(row.get("oc")))
+    lot = (op.lot_size_for(symbol_display, expiry)[0] if (symbol_display in op.LOT_SIZES
+                                                           or op.is_equity_option(symbol_display))
+           else lot_size_from_chain(row.get("oc")))
     if not lot:
         return None
     return {"buy_strike": atm, "sell_strike": sell, "buy_premium": float(buy_px),

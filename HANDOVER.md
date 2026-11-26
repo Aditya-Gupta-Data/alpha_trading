@@ -43,6 +43,14 @@ the agent's job under the Session Wrap rule above.
 > section contradicts a newer one, **the newer one wins.** For the narrative
 > arc, see `PROJECT_TIMELINE.md`; for the reasoning, `DECISIONS.md`.
 
+## 2026-11-26 (Thu) — main books size stock options on the exchange's lot per expiry (ledger Issue 64); branch `fix/exchange-lot-sizes-issue64`, stacked on #191, NOT merged, NOT deployed
+
+- **Why:** NSE revised the Jan-2027 stock contracts: HDFCBANK 650→750, INFY 400→500, TCS 225→250 (Feb-2027 the same; RELIANCE 500 and ICICIBANK 700 unchanged), read from the 11-25 F&O bhavcopy on the Mac. The main books (PAPER_10L, 2L, ROT, LIVE, the Shadow Learner) took the lot from the typed table `EQUITY_OPTION_UNDERLYINGS`, so a Jan contract would have been sized and marked on the old lot. First exposure ≈ 12-18, when the 12-day stock entry floor moves new stock entries to the Jan contract.
+- **What changed:** `options_proposer.lot_size_for(underlying, expiry)` — a stock takes the exchange lot for that expiry from the `lots` map that #191 writes into `data/fo_liquidity.json`, else the typed lot. Used by `build_proposal` (so every downstream reader of `spread["lot_size"]` follows), the Proving Court's `chain_from_lake` and the tip desk's resolver. Indices unchanged. Proposals record `sizing.lot_source` (`exchange` / `table`). 11 tests; full suite 3,629 passed.
+- **Order to ship:** #191 (`feature/events-universe-widen`) first — it writes the `lots` map. Then rebase this branch on `main`, re-run the suite, merge. Deploy on the VM after the 15:30 close, owner's go; `fo_liquidity.json` gets the lots on its next rebuild (which job rebuilds the VM's copy was not checked this session; by hand on a machine with the F&O lake: `python3 -m src.ingestion.fo_bhavcopy --snapshot`). Without the map the code falls back to today's table: no change in behaviour.
+- **Check after deploy (VM):** `python3 -c "from src.options_proposer import lot_size_for as f; print(f('HDFCBANK.NS','2027-01-25'), f('HDFCBANK.NS','2026-12-29'))"` should print `(750, 'exchange') (650, 'exchange')`. If it prints `'table'`, the snapshot has no lots yet.
+- **Needs the owner's go:** it changes sizing on the main books (explained in plain English in the session). Not done: `trade_planner`'s informational playbook line still shows 35 for a stock (cosmetic, no trade reads it).
+
 ## 2026-11-23 (Mon, ~05:00 IST) — why PAPER_EVENTS never traded (Issue 63, verified); owner: "widen the lists" → #191 built on branch `feature/events-universe-widen`; NOT merged, NOT deployed
 
 - **Cause (verified read-only on the VM and Mini PC):** the job runs and the cards ship. All 11 trade ideas on the 7 cards that reached the VM named stocks outside the VM's 9-name option list (4 indices + 5 stocks), so each one abstained at the first gate. No later gate has ever run live. Detail: ledger Issue 63.

@@ -134,6 +134,26 @@ EQUITY_FORCED_EXIT_DAYS = 7
 EQUITY_MIN_DAYS_TO_EXPIRY = EQUITY_FORCED_EXIT_DAYS + ENTRY_HOLD_BUFFER_DAYS
 
 
+def lot_size_for(underlying: str, expiry=None, fo: dict = None) -> tuple:
+    """(lot, source) for one contract. Index: LOT_SIZES. Stock: the exchange's lot for that expiry from
+    `data/fo_liquidity.json` `lots` (#191, Issue 64), else the hard-coded lot above. 75 for anything else."""
+    u = str(underlying or "").upper()
+    if underlying in LOT_SIZES:
+        return int(LOT_SIZES[underlying]), "table"
+    if u in EQUITY_OPTION_UNDERLYINGS and expiry:
+        try:
+            from src.event_engine import universe
+            row = ((universe.load_fo() if fo is None else fo).get("symbols") or {}).get(universe.bare(u)) or {}
+            lot = (row.get("lots") or {}).get(str(expiry)[:10])
+            if lot and int(lot) > 0:
+                return int(lot), "exchange"
+        except (TypeError, ValueError, AttributeError):
+            pass
+    if u in EQUITY_OPTION_UNDERLYINGS:
+        return int(EQUITY_OPTION_UNDERLYINGS[u]), "table"
+    return 75, "default"
+
+
 def is_equity_option(underlying: str) -> bool:
     """True for a PHYSICALLY-SETTLED stock option, False for a cash-settled
     index. The one predicate every settlement-risk branch asks; nothing
@@ -620,8 +640,7 @@ def build_proposal(underlying: str = "NIFTY 50", *, analysis: dict = None,
                 "reason": "option chain too thin to build a spread"}
     spot = float(chain.get("last_price") or analysis["price"])
     atm = _nearest_strike(strikes, spot)
-    lot_size = LOT_SIZES.get(underlying) or EQUITY_OPTION_UNDERLYINGS.get(
-        str(underlying).upper(), 75)
+    lot_size, lot_source = lot_size_for(underlying, expiry)
     sc = StrategyConstructor(vix=vix, lot_size=lot_size)
 
     fill_bases = {}
@@ -801,7 +820,8 @@ def build_proposal(underlying: str = "NIFTY 50", *, analysis: dict = None,
         "vix": vix,
         "lots": lots,
         # decision #106: how this ticket was sized, on the record.
-        "sizing": dict(sizing, account="PAPER_10L", lots_final=lots),
+        "sizing": dict(sizing, account="PAPER_10L", lots_final=lots, lot_size=spread["lot_size"],
+                       lot_source=lot_source),
         # G3 audit (2026-09-23): the regime inputs that chose this archetype.
         "regime_read": regime_read(analysis, vix),
         # realized-vol rank on the record (diagnostic; no gate — #110).

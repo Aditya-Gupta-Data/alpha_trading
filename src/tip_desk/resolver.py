@@ -75,6 +75,9 @@ def resolve(parsed: dict, today: date, expiries_fn=None, chain_fn=None) -> dict:
     if not priced["ok"]:
         return dict(priced, underlying=und, expiry=expiry)
     legs, cost = priced["legs"], priced["cost_ps"]
+    from src.options_proposer import is_equity_option, lot_size_for
+    if is_equity_option(und):
+        lot = lot_size_for(und, expiry)[0]               # Issue 64: the exchange lot for this expiry
     return {"ok": True, "underlying": und, "lot_size": int(lot), "expiry": expiry, "legs": legs,
             "cost_ps": cost, "spot": chain.get("last_price")}
 

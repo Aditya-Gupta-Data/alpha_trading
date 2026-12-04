@@ -550,8 +550,10 @@ def test_the_replica_installer_block(tmp_path):
     # the preflight greps the crontab for these: a replica block must never trip it
     for forbidden in ("renew_token", "push_token_to_vm", "setup_cron.sh", "publish_dashboard_mirror"):
         assert forbidden not in out, forbidden
-    # no catch-up @reboot lines: a missed job IS the measurement
-    assert "@reboot" not in out
+    # no catch-up @reboot lines for replica jobs (a missed job IS the measurement); the one exception is the
+    # node-only F&O file, which the owner asked to catch up after a restart (#192)
+    reboot = [ln for ln in out.splitlines() if "@reboot" in ln]
+    assert len(reboot) == 1 and reboot[0].startswith("@reboot sleep 300 && ") and "bash scripts/node_fo_liquidity.sh" in reboot[0]
     tok = subprocess.run(["bash", str(inst), "--dry-run", "--with-token"], capture_output=True, text=True, env=env, timeout=60)
     assert "15 7 * * * " in tok.stdout and "node_token_mirror.sh" in tok.stdout
     bad = subprocess.run(["bash", str(inst), "--bogus"], capture_output=True, text=True, env=env, timeout=60)

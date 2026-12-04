@@ -27,9 +27,11 @@ ban flag, and a documented TIER:
 Output: data/fo_liquidity.json (read by equity_entry_checks).
 
 NULL-honest: NSE pads numbers with zeros ('000000002006910') and mixes
-' -' — parsed or None, never guessed. MAC-ONLY like every clerk.
+' -' — parsed or None, never guessed. Produced on the Mini PC only (#192):
+NSE bot-walls datacentre IPs, and the Mac is not always on.
 
-CLI:  python3 -m src.ingestion.fo_bhavcopy --ingest ~/Downloads/Reports-Daily-Multiple.zip
+CLI:  python3 -m src.ingestion.fo_bhavcopy --node-refresh   (the Mini PC job, #192)
+      python3 -m src.ingestion.fo_bhavcopy --ingest ~/Downloads/Reports-Daily-Multiple.zip
       python3 -m src.ingestion.fo_bhavcopy --snapshot
 """
 import csv
@@ -43,6 +45,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 FO_LAKE = ROOT / "data" / "lake" / "fo_bhavcopy"
 LIQUIDITY_PATH = ROOT / "data" / "fo_liquidity.json"
+SHIPPED_PATH = ROOT / "data" / "fo_liquidity_shipped.json"
+SHIP_MAX_AGE_DAYS = 5          # never overwrite the VM's copy with an older lake day
 
 IST = timezone(timedelta(hours=5, minutes=30))
 LIQ_TIER1_N = 25
@@ -302,15 +306,64 @@ def fetch_recent(days: int = 7, end=None, **kw) -> dict:
             "snapshot_as_of": snap.get("as_of", "no_data")}
 
 
+def node_refresh(fetch_fn=None, ship_fn=None, allowed_fn=None, liquidity_path=None,
+                 shipped_path=None, now=None) -> dict:
+    """The Mini PC's F&O job (#192): fetch missing weekdays, rebuild fo_liquidity.json, ship it to the VM once per lake day."""
+    import os
+    if allowed_fn is None:
+        from src import node_role
+        allowed_fn = lambda: (node_role.is_analytics_node()
+                              or (os.environ.get("ALPHA_ALLOW_FO_REFRESH") or "").strip() == "1")
+    if not allowed_fn():
+        return {"status": "refused", "reason": "the F&O file is built on the Mini PC only (#192); "
+                "set ALPHA_ALLOW_FO_REFRESH=1 for a deliberate hand-run here"}
+    liquidity_path = Path(liquidity_path) if liquidity_path else LIQUIDITY_PATH
+    shipped_path = Path(shipped_path) if shipped_path else SHIPPED_PATH
+    try:
+        fetched = (fetch_fn or fetch_recent)(5)
+    except Exception as exc:
+        fetched = {"error": f"{type(exc).__name__}: {exc}"}
+    try:
+        as_of = json.loads(liquidity_path.read_text()).get("as_of")
+    except (OSError, ValueError):
+        as_of = None
+    if not as_of:
+        return {"status": "no_data", "fetched": fetched}
+    try:
+        last = json.loads(shipped_path.read_text()).get("as_of")
+    except (OSError, ValueError):
+        last = None
+    if last == as_of:
+        return {"status": "already_shipped", "as_of": as_of}
+    today = (now or datetime.now(IST)).date()
+    if (last and as_of < last) or (today - datetime.strptime(as_of, "%Y-%m-%d").date()).days > SHIP_MAX_AGE_DAYS:
+        return {"status": "stale_lake", "as_of": as_of, "last_shipped": last, "fetched": fetched}
+    if ship_fn is None:
+        from src import firm_treasury
+        ship_fn = firm_treasury.vm_push_file
+    if not ship_fn(liquidity_path):
+        return {"status": "ship_failed", "as_of": as_of, "fetched": fetched}
+    stamp = (now or datetime.now(IST)).replace(tzinfo=None).isoformat(timespec="seconds")
+    shipped_path.write_text(json.dumps({"as_of": as_of, "shipped_at": stamp}))
+    return {"status": "shipped", "as_of": as_of, "previous": last, "fetched": fetched}
+
+
 if __name__ == "__main__":
     import argparse
+    import sys
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--ingest", type=str, default=None)
     ap.add_argument("--fetch", type=int, default=None, metavar="DAYS",
                     help="auto-fetch the last N weekdays from NSE archives")
     ap.add_argument("--snapshot", action="store_true")
+    ap.add_argument("--node-refresh", action="store_true",
+                    help="the Mini PC job (#192): fetch, rebuild, ship to the VM once per lake day")
     args = ap.parse_args()
+    if args.node_refresh:
+        out = node_refresh()
+        print(json.dumps({"ts": datetime.now(IST).isoformat(timespec="seconds"), **out}))
+        sys.exit(1 if out["status"] in ("ship_failed", "no_data", "stale_lake") else 0)
     if args.fetch:
         print(json.dumps(fetch_recent(args.fetch), indent=1))
     if args.ingest:

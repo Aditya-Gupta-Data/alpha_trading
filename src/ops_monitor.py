@@ -487,7 +487,7 @@ EXPECTED_JOBS = {
     # nightly card carries them with no change to this module's logic.
     # Do not "tidy" those words out of the clerks: they ARE the wiring.
     #
-    # fo_bhavcopy is deliberately ABSENT from this dict. It is MAC-ONLY (NSE
+    # fo_bhavcopy is deliberately ABSENT from this dict. It is MINI-PC-ONLY since #192 (NSE
     # bot-walls datacentre IPs) and this default is the VM's schedule, so a
     # row here would flag SILENT on the VM every single night — the exact
     # trap documented above for rss_ingester, which feeds health_gate and

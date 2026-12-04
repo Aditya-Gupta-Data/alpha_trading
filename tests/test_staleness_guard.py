@@ -285,7 +285,7 @@ def test_every_producer_string_names_a_machine_and_a_schedule():
         if art.producer is None:
             continue
         p = art.producer
-        assert ("VM cron" in p or "Mac" in p), f"{name}: producer names no machine"
+        assert ("VM cron" in p or "Mac" in p or "Mini PC" in p), f"{name}: producer names no machine"
 
 
 def test_the_vm_native_tier_chain_points_at_the_vm_not_the_mac():
@@ -296,9 +296,10 @@ def test_the_vm_native_tier_chain_points_at_the_vm_not_the_mac():
 
 
 def test_the_mac_only_artifacts_point_at_the_sync_agent():
-    for name in ("bars_cache", "darling_ids", "fo_liquidity", "darlings_valuation"):
+    for name in ("bars_cache", "darling_ids", "darlings_valuation"):
         assert "mac_auto_sync.sh" in SG.REGISTRY[name].producer, name
     assert "node_sector_bars.sh" in SG.REGISTRY["sector_index_bars"].producer      # moved, #160
+    assert "node_fo_liquidity.sh" in SG.REGISTRY["fo_liquidity"].producer         # moved, #192
 
 
 # ------------------------ the unscheduled perishable feed (audit, 2026-08-13)
@@ -315,21 +316,21 @@ def test_the_raw_fo_capture_is_monitored_not_just_its_derived_file():
     assert "fo_liquidity" in SG.REGISTRY
 
 
-def test_the_fo_feed_is_declared_mac_only_so_nobody_reschedules_it_on_the_vm():
-    """NSE bot-walls datacentre IPs. A future agent reading only the registry
-    must not 'fix' the Mac dependency by adding a VM cron."""
+def test_the_fo_feed_is_declared_node_only_so_nobody_reschedules_it_on_the_vm():
+    """NSE bot-walls datacentre IPs; the Mac sleeps. The Mini PC owns it (#192)."""
     prod = SG.REGISTRY["fo_bhavcopy_lake"].producer
-    assert "mac_auto_sync.sh" in prod
-    assert "MAC-ONLY" in prod
+    assert "node_fo_liquidity.sh" in prod
+    assert "NODE-ONLY" in prod
 
 
-def test_the_fo_producer_actually_exists_in_the_mac_sync_script():
-    """Pins the claim to the file. A registry that names a schedule which was
-    never wired is the same lie the audit found, one layer up."""
-    script = (SG.ROOT / "scripts" / "mac_auto_sync.sh").read_text()
-    assert "src.ingestion.fo_bhavcopy --fetch" in script
-    # it must run BEFORE the ship step, or the VM gets yesterday's tiers
-    assert script.index("fo_bhavcopy --fetch") < script.index("shipping to the VM")
+def test_the_fo_producer_actually_exists_on_the_node_and_not_on_the_mac():
+    """Pins the claim to the files: the node block runs it, the Mac neither fetches nor ships it."""
+    node = (SG.ROOT / "scripts" / "setup_node_replica_cron.sh").read_text()
+    assert "bash scripts/node_fo_liquidity.sh" in node
+    assert "--node-refresh" in (SG.ROOT / "scripts" / "node_fo_liquidity.sh").read_text()
+    run = [ln for ln in (SG.ROOT / "scripts" / "mac_auto_sync.sh").read_text().splitlines()
+           if ln.strip() and not ln.lstrip().startswith("#")]
+    assert not any("fo_bhavcopy" in ln or '"fo_liquidity.json"' in ln for ln in run)
 
 
 def test_fo_bhavcopy_is_NOT_in_the_vm_expected_jobs():

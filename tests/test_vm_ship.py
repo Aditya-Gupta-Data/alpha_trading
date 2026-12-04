@@ -141,18 +141,16 @@ def test_the_ship_manifest_carries_every_vm_read_mac_artifact():
     from src.analysis.patience_basket import SHIP_MANIFEST
     assert set(SHIP_MANIFEST) == {
         "darling_tiers.json", "darlings_levels.json", "darling_ids.json",
-        "fo_liquidity.json", "sector_index_bars.json"}
+        "sector_index_bars.json"}
 
 
-def test_fo_liquidity_and_sector_bars_are_in_the_manifest():
-    """Anti-drift lock on the two added 2026-08-05. `fo_liquidity` was ABSENT
-    on the VM since the fail-CLOSED `liquidity_filter` was wired on 07-20 —
-    it had never been shipped at all. `sector_index_bars` is the new
-    producer's output; without it the sector veto stays self-disabled on the
-    VM no matter how fresh the Mac's copy is."""
-    from src.analysis.patience_basket import SHIP_MANIFEST
-    assert "fo_liquidity.json" in SHIP_MANIFEST
-    assert "sector_index_bars.json" in SHIP_MANIFEST
+def test_fo_liquidity_left_the_mac_manifest_and_sector_bars_stayed():
+    """fo_liquidity.json is the Mini PC's since #192 (one machine per artifact); the Mac neither fetches nor ships it."""
+    import inspect
+    from src.analysis import patience_basket
+    assert "fo_liquidity.json" not in patience_basket.SHIP_MANIFEST
+    assert "sector_index_bars.json" in patience_basket.SHIP_MANIFEST
+    assert "fetch_recent" not in inspect.getsource(patience_basket.eod_chain)
 
 
 def test_every_manifest_entry_is_a_bare_filename():

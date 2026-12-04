@@ -98,6 +98,11 @@ $VM_LINES
 # node-only sector bars (#160): the live bullish veto's input, moved off the Mac (it slept, the veto self-disabled)
 10 16 * * 1-5 cd \"$REPO_ROOT\" && bash scripts/node_sector_bars.sh >> \"$REPO_ROOT/logs/sector_bars.log\" 2>&1
 30 8 * * 1-5 cd \"$REPO_ROOT\" && bash scripts/node_sector_bars.sh >> \"$REPO_ROOT/logs/sector_bars.log\" 2>&1
+# node-only F&O liquidity file (#192): NSE F&O bhavcopy -> data/fo_liquidity.json -> the VM; a shipped day is
+# skipped, so the evening retries, the morning lines and the boot line (owner: catch up after a restart) are free
+30 19-23 * * 1-5 cd \"$REPO_ROOT\" && bash scripts/node_fo_liquidity.sh >> \"$REPO_ROOT/logs/fo_liquidity.log\" 2>&1
+0 7,8 * * * cd \"$REPO_ROOT\" && bash scripts/node_fo_liquidity.sh >> \"$REPO_ROOT/logs/fo_liquidity.log\" 2>&1
+@reboot sleep 300 && cd \"$REPO_ROOT\" && bash scripts/node_fo_liquidity.sh >> \"$REPO_ROOT/logs/fo_liquidity.log\" 2>&1
 30 23 * * * cd \"$REPO_ROOT\" && \"$PY\" -m src.node_reconcile >> \"$REPO_ROOT/logs/node_reconcile.log\" 2>&1${TOKEN_LINE:+
 $TOKEN_LINE}
 $BLOCK_END"

@@ -399,6 +399,15 @@ reads the shadow graph read-only and the bhavcopy lake (19:15). Verdicts only; n
 `logs/sector_bars.log`. The Mac's auto-sync no longer fetches or ships `sector_index_bars.json` — that takes
 effect on the Mac only once its checkout runs this `scripts/mac_auto_sync.sh` (it is on an older branch).
 
+## Mini PC: F&O liquidity file (added 2026-12-04, decision #192)
+
+`30 19-23 * * 1-5`, `0 7,8 * * *` and `@reboot sleep 300` (node replica block, node-only lines) →
+`scripts/node_fo_liquidity.sh` → `python -m src.ingestion.fo_bhavcopy --node-refresh`: fetch the last 5 weekdays of
+NSE's F&O bhavcopy (home IP), rebuild `data/fo_liquidity.json`, ship it to the VM's `data/`. A lake day already
+shipped is skipped, so the retries and the boot line cost one small check. It never ships an older day than the last
+one, or one more than 5 days old. Log `logs/fo_liquidity.log`. The Mac's 19:15 chain no longer fetches or ships this
+file. The VM reads it at 09:10 (main books) and 09:35 (event book).
+
 ## Job 38 — Daily participant OI + GEX profiles (added 2026-10-23, decision #157)
 
 `45 18 * * 1-5` → `src.ingestion.participant_oi --today` (NSE's participant-wise OI file for today plus any

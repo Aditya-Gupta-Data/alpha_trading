@@ -34,13 +34,13 @@ CLI:  python3 -m src.analysis.patience_basket [--eod] [--dry-run]
 #   sector_index_bars.json — the new scripts/fetch_sector_bars.py producer's
 #                            output; the sector veto stays self-disabled on
 #                            the VM until this lands there fresh.
+# fo_liquidity.json left 2026-12-04 (#192): the Mini PC builds and ships it.
 SHIP_MANIFEST = ("darling_tiers.json", "darlings_levels.json",
-                 "darling_ids.json", "fo_liquidity.json",
-                 "sector_index_bars.json")
+                 "darling_ids.json", "sector_index_bars.json")
 
 
 def eod_chain() -> dict:
-    """The Mac evening chain: today's bhavcopy -> F&O bundle -> pricer ->
+    """The Mac evening chain: today's bhavcopy -> pricer (F&O file: Mini PC, #192) ->
     valuation -> tier grading -> shadow leg. Each stage fail-opens."""
     from datetime import date as _date
 
@@ -48,17 +48,15 @@ def eod_chain() -> dict:
     from src.analysis.dynamic_pricer import run as pricer_run
     from src.analysis.valuation_scorer import run as valuation_run
     from src.ingestion.bhavcopy_clerk import fetch_day
-    from src.ingestion.fo_bhavcopy import fetch_recent
 
     day = fetch_day(_date.today())
-    fo = fetch_recent(3)          # F&O bundle leg (owner: no manual DLs)
     pricer_run()
     valuation_run()
     tiers = tiers_run()
     report = {"as_of": tiers.get("as_of"), "tiers": tiers.get("counts"),
               "card_fired": tiers.get("card_fired"),
               "pins_cleared": tiers.get("pins_cleared"),
-              "bhavcopy": day, "fo_snapshot_as_of": fo.get("snapshot_as_of")}
+              "bhavcopy": day}
     # VM-SHIFT (decision #83, owner override 2026-07-21): the Mac is the
     # ANALYSIS side only — every trade, rupee and ledger row lives on the
     # VM. This chain's last job is shipping tonight's artifacts down the

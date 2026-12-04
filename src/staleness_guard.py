@@ -165,9 +165,8 @@ REGISTRY = {
             policy=MONITOR,
             consumer="analysis.equity_entry_checks.liquidity_filter "
                      "(equity-option halt stack)",
-            producer="Mac auto-sync — scripts/mac_auto_sync.sh, "
-                     "`fo_bhavcopy --fetch 5` leg (SCHEDULED 2026-08-13; "
-                     "before that it had no cron on either machine)",
+            producer="Mini PC — scripts/node_fo_liquidity.sh (#192, 2026-12-04): "
+                     "19:30-23:30 hourly, 07:00/08:00 and at boot; ships once per lake day",
             note="Has its own FAIL-CLOSED check (LIQUIDITY_MAX_AGE_DAYS=7). "
                  "Monitored, never overridden: self-disabling a fail-closed "
                  "risk gate would make it fail OPEN.",
@@ -190,9 +189,8 @@ REGISTRY = {
             policy=MONITOR,
             consumer="ingestion.fo_bhavcopy.liquidity_snapshot -> "
                      "data/fo_liquidity.json (equity-option halt stack)",
-            producer="Mac auto-sync — scripts/mac_auto_sync.sh, "
-                     "`fo_bhavcopy --fetch 5` leg. MAC-ONLY: NSE bot-walls "
-                     "datacentre IPs, so this can never run on the VM.",
+            producer="Mini PC — scripts/node_fo_liquidity.sh (#192). NODE-ONLY: "
+                     "NSE bot-walls datacentre IPs, so this can never run on the VM.",
             note="A DIRECTORY, watched by mtime — the clerk mkdir()s a new "
                  "date folder per session, so the parent's mtime moves on "
                  "every real capture. The raw lake lives only on the Mac; "

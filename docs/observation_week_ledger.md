@@ -2595,3 +2595,9 @@ what the clock promises and what Dept 5 will have to rule on. Needs a decision.
 - **Fix:** `options_proposer.lot_size_for(underlying, expiry)` → (lot, source): an index keeps `LOT_SIZES`; a stock takes the `lots` map on its `data/fo_liquidity.json` row for that expiry (#191), else today's typed lot. The proposer, the court and the tip desk use it; the proposal's `sizing` records `lot_size` and `lot_source` (`exchange` / `table`). No age check on the file: a contract's lot does not move with the ban list.
 - **Not yet true on the VM:** the lots map exists only once `feature/events-universe-widen` (#191) is deployed and the next bhavcopy run rewrites `fo_liquidity.json`. Until then this fix falls back to the typed table (today's behaviour). Open positions are untouched (their lot is stored on the row). Nothing opened on a Jan-2027 stock contract yet: the main books' stock entry floor is 12 days and Dec contracts are tradeable to ~12-17.
 - **Tests:** `tests/test_exchange_lot_sizes.py` (11). Full suite 3,629 passed on the branch (11-26).
+
+## 2026-12-04 — Issues 62, 63, 64 DEPLOYED (VM + Mini PC on `9283918`, after the close; owner go 12-04)
+- VM: scoped tests 152 passed; services active; health ok; cron 47 lines unchanged. Issue 62 (merged 11-23) is on the VM from this deploy too.
+- Mini PC first `node_fo_liquidity.sh` run (#192) 15:47 IST shipped `as_of 2026-12-03` with lots on 218/218 symbols. VM afterwards: `lot_size_for('HDFCBANK.NS','2027-01-25')` = `(750,'exchange')`, `'2026-12-29'` = `(650,'exchange')`. Issue 64 is live from here.
+- Not yet observed: a PAPER_EVENTS trade on a widened-universe stock (Issue 63), and the Mini PC's 19:30 ship of the 12-04 file.
+

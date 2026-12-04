@@ -43,6 +43,32 @@ the agent's job under the Session Wrap rule above.
 > section contradicts a newer one, **the newer one wins.** For the narrative
 > arc, see `PROJECT_TIMELINE.md`; for the reasoning, `DECISIONS.md`.
 
+## 2026-12-04 (Fri, ~16:00 IST) — DEPLOYED #191 + Issue 64 + #192: wider PAPER_EVENTS list, exchange lot sizes, the Mini PC now builds the F&O file (VM + Mini PC + Mac on `9283918`)
+
+- **Live now (verified after the close):**
+  - **VM** on `9283918`: scoped tests 152 passed, `alpha-trading` / `alpha-discord-bot` / `cloudflared-tunnel` active, health ok, cron 47 lines (unchanged).
+  - **Mini PC** on `9283918`: 86 scoped tests passed, replica block reinstalled (36 lines). New: `node_fo_liquidity.sh` at 19:30–23:30 weekdays, 07:00/08:00 daily, and `@reboot` (+5 min) for catch-up after a power loss (#192). First run 15:47 shipped `as_of 2026-12-03`, 218 symbols, all with lots. Today's NSE file was not out yet; the 19:30 run should ship 12-04.
+  - **VM reads it:** `lot_size_for('HDFCBANK.NS','2026-12-29')` = `(650,'exchange')`, `'2027-01-25'` = `(750,'exchange')`, RELIANCE 500/500 exchange, NIFTY 50 = 65 table. Use the `.NS` / `NIFTY 50` names. A bare `HDFCBANK` returns `(75,'default')`, which is the function's catch-all, not a bug.
+  - **Mac** checkout moved from the 11-06 branch `feature/graphrag-altdata-wiring` to `main` `9283918`. It had been running 11-06 code nightly. Its 3 trailing-blank-line edits are in stash `851e5c0` ("trailing blank lines 11-03"). The idle worktree `.claude/worktrees/hotfix-1106` was detached at `ad3ea29` to free `main` (it was clean, untouched since 11-06). The Mac's 19:15 `patience_basket --eod` no longer fetches or ships `fo_liquidity.json`; `node_refresh` refuses on the Mac.
+- **Performance read 12-04 13:15 IST (VM, net = realized + open marks):**
+
+  | Book | Net | Change |
+  |---|---|---|
+  | PAPER_10L | ₹10,75,826 | +7.6% (realized +1,24,123; open −48,297) |
+  | PAPER_2L | ₹1,96,350 | −1.8% |
+  | ROT | ₹1,71,484 | −14.3% |
+  | LIVE | ₹1,76,666 | −11.7% (one RELIANCE bear put near max loss) |
+  | LIVE_GEX | ₹1,88,188 | −5.9% |
+  | Shadow Learner | ₹37,662 | −81% (realized +56,671; 21 open, −2,19,010, mostly Oct bearish spreads in a rally) |
+  | Tip sandbox | ₹20,000 | untouched |
+
+- **Open / watch:**
+  1. **The books have nearly stopped entering since ~11-24.** Last fills: 2L/ROT 11-22, LIVE 11-23, learner 12-01. Refusals: the 2.5% hard cap (2L/ROT: one lot's worst case ~₹18–20k vs a cap of ~₹4.6–4.9k); no live bid/ask (LIVE, learner: 172 refusals); GEX steering wants a straddle the strategy cannot build (30); pending entries expiring unapproved. Cause not diagnosed. A read-only diagnosis session was proposed to the owner, not started.
+  2. Saturday morning: check `logs/fo_liquidity.log` on the Mini PC shows `shipped as_of 2026-12-04`, and the VM file's `as_of` matches.
+  3. Tip desk still inert: the VM `.env` lacks `AUTHORIZED_DISCORD_USER_ID` and `TIP_DESK_CHANNEL_ID` (owner).
+  4. Not fixed: the Mac still runs `fetch_sector_bars` at 19:10, and `patience_basket` still ships `sector_index_bars.json`, although #160 moved it to the node (double producer). The Mac's own `fo_liquidity.json` (read by brain_mcp and the Mac's scrip-id build) will now age.
+  5. Dhan data plan: on autopay with enough balance (owner, 12-04).
+
 ## 2026-11-26 (Thu) — main books size stock options on the exchange's lot per expiry (ledger Issue 64); branch `fix/exchange-lot-sizes-issue64`, stacked on #191, NOT merged, NOT deployed
 
 - **Why:** NSE revised the Jan-2027 stock contracts: HDFCBANK 650→750, INFY 400→500, TCS 225→250 (Feb-2027 the same; RELIANCE 500 and ICICIBANK 700 unchanged), read from the 11-25 F&O bhavcopy on the Mac. The main books (PAPER_10L, 2L, ROT, LIVE, the Shadow Learner) took the lot from the typed table `EQUITY_OPTION_UNDERLYINGS`, so a Jan contract would have been sized and marked on the old lot. First exposure ≈ 12-18, when the 12-day stock entry floor moves new stock entries to the Jan contract.

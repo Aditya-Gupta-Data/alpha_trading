@@ -26,15 +26,15 @@ listed at the bottom.
 
 <!-- BEGIN AUTO: scripts/branch_report.py -->
 
-## Snapshot 2026-11-23 (compared against `origin/main` at c3601cd 2026-11-23)
+## Snapshot 2026-12-04 (compared against `origin/main` at 9283918 2026-12-04)
 
-**10 branch(es) hold work not in main.** STALE = no commit for over 30 days: probably abandoned or superseded; read it before merging or deleting.
+**9 branch(es) hold work not in main.** STALE = no commit for over 30 days: probably abandoned or superseded; read it before merging or deleting.
 
-### `claude/adoring-rubin-do2j66` — ACTIVE
+### `claude/adoring-rubin-do2j66` — STALE
 
 - **Where:** local
-- **Last commit:** 2026-10-28 by mahakagrawal963-hub (26 days ago)
-- **Not in main:** 1 commit(s); main is 197 commits ahead of this branch
+- **Last commit:** 2026-10-28 by mahakagrawal963-hub (37 days ago)
+- **Not in main:** 1 commit(s); main is 202 commits ahead of this branch
 
 **Commits not in main (oldest first):**
 
@@ -47,8 +47,8 @@ listed at the bottom.
 ### `feature/direction-backtest` — ACTIVE
 
 - **Where:** local, origin; checked out at `/private/tmp/claude-501/-Users-adityagupta-Documents-Claude-alpha-trading/97350a14-1ddc-487e-9acf-568ca4a806d4/scratchpad/wtdir`
-- **Last commit:** 2026-11-06 by mahakagrawal963-hub (17 days ago)
-- **Not in main:** 1 commit(s); main is 22 commits ahead of this branch
+- **Last commit:** 2026-11-06 by mahakagrawal963-hub (28 days ago)
+- **Not in main:** 1 commit(s); main is 27 commits ahead of this branch
 
 **Commits not in main (oldest first):**
 
@@ -60,26 +60,11 @@ listed at the bottom.
     src/research/direction_backtest.py | 148 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     tests/test_direction_backtest.py   |  48 +++++++++++++++++++
 
-### `feature/discord-tip-desk` — ACTIVE
-
-- **Where:** local; checked out at `/Users/adityagupta/Documents/Claude/alpha_trading/.claude/worktrees/discord-tip-desk`
-- **Last commit:** 2026-11-23 by mahakagrawal963-hub (0 days ago)
-- **Not in main:** 1 commit(s); main is 0 commits ahead of this branch
-
-**Commits not in main (oldest first):**
-
-- `946c141` 2026-11-23 — docs(handover): 11-23 04:22 — #189/#190 + Issue 62 deployed to the VM (c3601cd); inert until the owner adds the Discord ids
-
-**Files changed vs. where it left main (2 files changed, 12 insertions(+), 2 deletions(-)):**
-
-    HANDOVER.md                     | 13 +++++++++++--
-    docs/observation_week_ledger.md |  1 +
-
 ### `feature/graphrag-altdata-wiring` — ACTIVE
 
-- **Where:** local, origin; checked out at `/Users/adityagupta/Documents/Claude/alpha_trading`
-- **Last commit:** 2026-11-06 by mahakagrawal963-hub (17 days ago)
-- **Not in main:** 1 commit(s); main is 68 commits ahead of this branch
+- **Where:** local, origin
+- **Last commit:** 2026-11-06 by mahakagrawal963-hub (28 days ago)
+- **Not in main:** 1 commit(s); main is 73 commits ahead of this branch
 - **⚠️ Decision number clash #177:** the branch uses it for "15 MORE NEWS FEEDS FOR THE GRAPHRAG SHADOW ONLY; SHADOW CAP 300 → 600 (owner, 2026-11-06)."; main already uses it for "ALTDATA EDGE-CLASS PROVING COURT; PROMOTION IS A PERSON'S COMMAND (architect directive, 2026-11-03).". Renumber before merging.
 
 **Commits not in main (oldest first):**
@@ -99,8 +84,8 @@ listed at the bottom.
 ### `feature/graphrag-filings-backtest` — ACTIVE
 
 - **Where:** local, origin; checked out at `/private/tmp/claude-501/-Users-adityagupta-Documents-Claude-alpha-trading/97350a14-1ddc-487e-9acf-568ca4a806d4/scratchpad/wtbt`
-- **Last commit:** 2026-11-07 by mahakagrawal963-hub (16 days ago)
-- **Not in main:** 5 commit(s); main is 24 commits ahead of this branch
+- **Last commit:** 2026-11-07 by mahakagrawal963-hub (27 days ago)
+- **Not in main:** 5 commit(s); main is 29 commits ahead of this branch
 
 **Commits not in main (oldest first):**
 
@@ -120,8 +105,8 @@ listed at the bottom.
 ### `feature/option-pnl-sim` — ACTIVE
 
 - **Where:** local, origin; checked out at `/private/tmp/claude-501/-Users-adityagupta-Documents-Claude-alpha-trading/97350a14-1ddc-487e-9acf-568ca4a806d4/scratchpad/wtopt`
-- **Last commit:** 2026-11-07 by mahakagrawal963-hub (16 days ago)
-- **Not in main:** 6 commit(s); main is 22 commits ahead of this branch
+- **Last commit:** 2026-11-07 by mahakagrawal963-hub (27 days ago)
+- **Not in main:** 6 commit(s); main is 27 commits ahead of this branch
 
 **Commits not in main (oldest first):**
 
@@ -142,11 +127,11 @@ listed at the bottom.
     tests/test_direction_backtest.py   |  48 ++++++++++
     tests/test_option_pnl_sim.py       | 113 ++++++++++++++++++++++
 
-### `ccr-205cd70d-ntl0gx` — ACTIVE
+### `ccr-205cd70d-ntl0gx` — STALE
 
 - **Where:** origin
-- **Last commit:** 2026-11-02 by Claude (21 days ago)
-- **Not in main:** 1 commit(s); main is 82 commits ahead of this branch
+- **Last commit:** 2026-11-02 by Claude (32 days ago)
+- **Not in main:** 1 commit(s); main is 87 commits ahead of this branch
 - **⚠️ Decision number clash #176:** the branch uses it for "STOCK OPTIONS ARE COLLARED AT 33% OF THE ACTIVE OPTIONS BUDGET; INDEX OPTIONS AND THE SHADOW LEARNER ARE UNTOUCHED (owner, 2026-11-02)."; main already uses it for "CORPORATE RISK VETO TRIAGES THE NSE LABEL FIRST: DETERMINISTIC TABLE, NOT AN LLM (owner, 2026-11-02; recorded 2026-11-03).". Renumber before merging.
 
 **Commits not in main (oldest first):**
@@ -177,8 +162,8 @@ listed at the bottom.
 ### `ccr-c531c968-ocq32j` — ACTIVE
 
 - **Where:** origin
-- **Last commit:** 2026-11-22 by Claude (1 days ago)
-- **Not in main:** 4 commit(s); main is 17 commits ahead of this branch
+- **Last commit:** 2026-11-22 by Claude (12 days ago)
+- **Not in main:** 4 commit(s); main is 22 commits ahead of this branch
 
 **Commits not in main (oldest first):**
 
@@ -198,8 +183,8 @@ listed at the bottom.
 ### `claude/back-after-long-1cyewz` — STALE
 
 - **Where:** origin
-- **Last commit:** 2026-09-09 by Claude (75 days ago)
-- **Not in main:** 2 commit(s); main is 462 commits ahead of this branch
+- **Last commit:** 2026-09-09 by Claude (86 days ago)
+- **Not in main:** 2 commit(s); main is 467 commits ahead of this branch
 
 **Commits not in main (oldest first):**
 
@@ -220,8 +205,8 @@ listed at the bottom.
 ### `claude/hello-d9m45n` — STALE
 
 - **Where:** origin
-- **Last commit:** 2026-07-22 by Claude (124 days ago)
-- **Not in main:** 9 commit(s); main is 629 commits ahead of this branch
+- **Last commit:** 2026-07-22 by Claude (135 days ago)
+- **Not in main:** 9 commit(s); main is 634 commits ahead of this branch
 
 **Commits not in main (oldest first):**
 
@@ -331,18 +316,12 @@ listed at the bottom.
 
 ## Uncommitted edits in checkouts on this machine
 
-- `/Users/adityagupta/Documents/Claude/alpha_trading` on `feature/graphrag-altdata-wiring`: 3 uncommitted file(s)
-  - `scripts/update_graph_altdata.py` (M)
-  - `src/analysis/altdata_graph.py` (M)
-  - `tests/test_altdata_graph.py` (M)
-- `/Users/adityagupta/Documents/Claude/alpha_trading/.claude/worktrees/discord-tip-desk` on `feature/discord-tip-desk`: 1 uncommitted file(s)
+- `/Users/adityagupta/Documents/Claude/alpha_trading` on `main`: 1 uncommitted file(s)
   - `PROJECT_TIMELINE.md` (M)
-- `/Users/adityagupta/Documents/Claude/alpha_trading/.claude/worktrees/ecstatic-lalande-28bf3f` on `feature/events-universe-widen`: 1 uncommitted file(s)
-  - `src/ingestion/fo_bhavcopy.py` (M)
 
 ## Branches with nothing left to merge
 
-`claude/blissful-pascal-73dd54`, `claude/diag-fixes-1016`, `claude/earnings-s1-s3`, `claude/ecstatic-lalande-28bf3f`, `claude/gex-seam`, `claude/mobile-hello-7nrjqn`, `claude/sharp-kalam-d5aaee`, `claude/test-coverage-analysis-o9bf3n`, `claude/trading-discord-message-tjdakj`, `claude/upbeat-hamilton-haw8tp`, `claude/vigilant-feynman-i2kz45`, `docs/notebooklm-autosync`, `docs/notebooklm-docs-only`, `docs/notebooklm-freshness`, `docs/refresh-2026-11-06`, `feat/paper-halt-advisory`, `feature/altdata-expansion`, `feature/altdata-fleet`, `feature/altdata-live-fixes`, `feature/bucket-migration`, `feature/cross-asset-alpha`, `feature/dept5-proving-court`, `feature/deterministic-risk-triage`, `feature/events-universe-widen`, `feature/gex-vex-cex`, `feature/graph-patch-and-rbi`, `feature/m4-bucket-isolation`, `feature/mcx-contract-roller`, `feature/notebookllm-sync`, `feature/oms-recon-daemon`, `feature/semantic-transcript-router`, `fix/data-plan-alert-issue59`, `fix/day1-audit-findings`, `phase1-graphrag`  
+`claude/blissful-pascal-73dd54`, `claude/diag-fixes-1016`, `claude/earnings-s1-s3`, `claude/ecstatic-lalande-28bf3f`, `claude/gex-seam`, `claude/mobile-hello-7nrjqn`, `claude/sharp-kalam-d5aaee`, `claude/test-coverage-analysis-o9bf3n`, `claude/trading-discord-message-tjdakj`, `claude/upbeat-hamilton-haw8tp`, `claude/vigilant-feynman-i2kz45`, `deploy/lots-on-main-1204`, `docs/notebooklm-autosync`, `docs/notebooklm-docs-only`, `docs/notebooklm-freshness`, `docs/refresh-2026-11-06`, `feat/paper-halt-advisory`, `feature/altdata-expansion`, `feature/altdata-fleet`, `feature/altdata-live-fixes`, `feature/bucket-migration`, `feature/cross-asset-alpha`, `feature/dept5-proving-court`, `feature/deterministic-risk-triage`, `feature/discord-tip-desk`, `feature/events-universe-widen`, `feature/gex-vex-cex`, `feature/graph-patch-and-rbi`, `feature/m4-bucket-isolation`, `feature/mcx-contract-roller`, `feature/notebookllm-sync`, `feature/oms-recon-daemon`, `feature/semantic-transcript-router`, `fix/data-plan-alert-issue59`, `fix/day1-audit-findings`, `fix/exchange-lot-sizes-issue64`, `phase1-graphrag`  
 Everything on these is already in main; they are safe to delete once nobody is using them.
 
 <!-- END AUTO -->

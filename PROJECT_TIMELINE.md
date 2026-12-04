@@ -235,6 +235,13 @@ regenerates that day's entry rather than duplicating it.
 
 <!-- WRAP_SESSION:INSERT_BELOW -->
 
+### 2026-12-04 · 3 commits · 21 files touched
+
+- `4acc27e` docs: 12-04 deploy of #191 + Issue 64 + #192 — HANDOVER state, ledger note
+- `9283918` feat(ingestion): the Mini PC builds and ships the F&O liquidity file; the Mac no longer does (#192)
+- `f4331b9` fix(sizing): stock options sized on the exchange lot for the contract's expiry (Issue 64)
+
+
 ### 2026-11-23 · 11 commits · 43 files touched
 
 - `946c141` docs(handover): 11-23 04:22 — #189/#190 + Issue 62 deployed to the VM (c3601cd); inert until the owner adds the Discord ids

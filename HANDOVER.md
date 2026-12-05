@@ -43,6 +43,16 @@ the agent's job under the Session Wrap rule above.
 > section contradicts a newer one, **the newer one wins.** For the narrative
 > arc, see `PROJECT_TIMELINE.md`; for the reasoning, `DECISIONS.md`.
 
+## 2026-12-05 (Sat) — owner away from the Mac until 2026-12-16; nothing deployed
+
+- **Mac-off check (12:36 IST, verified):**
+  - VM `staleness_guard`: all 13 artifacts fresh.
+  - The Mac's weekly-only inputs were shipped today at 12:32 by `mac_auto_sync` (5/5: `darlings_valuation`, `darlings_queue`, `darling_pins`, `darling_ids`, `bars_cache`). Their limits are 14/14/21/14/30 days, so they stay in date until about 12-19 with the Mac off.
+  - `darling_tiers` / `darlings_levels` are built on the VM, sector bars and the F&O file on the Mini PC, so no daily file depends on the Mac.
+  - What stops while the Mac is off: the NotebookLM doc sync, and the Mac's duplicate copies.
+- **Mini PC:** booted 6 times between 12-04 17:46 and 12-05 09:21 (ledger 12-05). The `@reboot` F&O catch-up worked. Since about 12:30 today, Tailscale SSH to it asks for an interactive re-check, so agents cannot reach it until the owner signs in. Its own cron is unaffected.
+- **Do not deploy anything that needs the owner** until they are back. Due on their return: the stock entry floor moves to the Jan contracts ≈ 12-18 (Issue 64 is live), and the Dhan plan renews 12-23 on autopay.
+
 ## 2026-12-04 (Fri, ~16:00 IST) — DEPLOYED #191 + Issue 64 + #192: wider PAPER_EVENTS list, exchange lot sizes, the Mini PC now builds the F&O file (VM + Mini PC + Mac on `9283918`)
 
 - **Live now (verified after the close):**

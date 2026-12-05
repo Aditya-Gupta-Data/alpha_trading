@@ -2601,3 +2601,4 @@ what the clock promises and what Dept 5 will have to rule on. Needs a decision.
 - Mini PC first `node_fo_liquidity.sh` run (#192) 15:47 IST shipped `as_of 2026-12-03` with lots on 218/218 symbols. VM afterwards: `lot_size_for('HDFCBANK.NS','2027-01-25')` = `(750,'exchange')`, `'2026-12-29'` = `(650,'exchange')`. Issue 64 is live from here.
 - Not yet observed: a PAPER_EVENTS trade on a widened-universe stock (Issue 63), and the Mini PC's 19:30 ship of the 12-04 file.
 
+- **12-05 check (Sat 10:00 IST):** the 12-04 file reached the VM at 17:53 IST (`as_of 2026-12-04`, lots on 218/218). It came from the `@reboot` catch-up, not the 19:30 slot: the Mini PC booted at 17:46. Every later run logged `already_shipped`. The Mini PC booted 6 times between 12-04 17:46 and 12-05 09:21. Two sessions ended with a clean shutdown (07:16, 08:41); three ended abruptly (19:18, 08:35, 09:19). Whether those were power cuts is not established.

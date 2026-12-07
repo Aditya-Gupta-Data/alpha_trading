@@ -2602,3 +2602,23 @@ what the clock promises and what Dept 5 will have to rule on. Needs a decision.
 - Not yet observed: a PAPER_EVENTS trade on a widened-universe stock (Issue 63), and the Mini PC's 19:30 ship of the 12-04 file.
 
 - **12-05 check (Sat 10:00 IST):** the 12-04 file reached the VM at 17:53 IST (`as_of 2026-12-04`, lots on 218/218). It came from the `@reboot` catch-up, not the 19:30 slot: the Mini PC booted at 17:46. Every later run logged `already_shipped`. The Mini PC booted 6 times between 12-04 17:46 and 12-05 09:21. Two sessions ended with a clean shutdown (07:16, 08:41); three ended abruptly (19:18, 08:35, 09:19). Whether those were power cuts is not established.
+
+## 2026-12-07 (Mon) — mid-session check, ~10:15 IST (read-only, automated; first live session on `9283918`)
+- **Machines:** VM on `9283918`; `alpha-trading`, `alpha-discord-bot`, `cloudflared-tunnel` all active; `/api/health` ok (paper-only); `staleness_guard`: all artifacts fresh. Mini PC: not reachable from the Mac within the timeout (ssh hung, no output) — not judged from its side; its F&O file is judged from the VM instead.
+- **PAPER_EVENTS (#191):** the 09:35 executor run saw 2 cards / 5 ideas, all abstained, 0 entries, `event_positions` = 0. ASIANPAINT (a name outside the old 9) → "illiquid, outside event_engine.universe_tiers" (the first widened-universe gate firing live — a refusal, not a trade). RELIANCE fixed/llm → one lot Rs.13,525 / Rs.15,350 > Rs.5,000 cap. HDFCBANK fixed → Rs.10,425 > cap; HDFCBANK llm → `same_strike` (covered by the fixed path, which was refused). No widened-universe stock has yet reached the cap/chain gates, so no first-ever PAPER_EVENTS trade. Settler: no positions held.
+- **Lot sizes (Issue 64):** `data/journal.jsonl` last modified 12-05 12:37; it has no rows dated 12-07 yet, so nothing to check. Not observed live today.
+- **F&O file (#192):** VM `data/fo_liquidity.json` `as_of` 2026-12-04 (expected for a pre-evening Monday), 218 symbols, 218 with lots. Mini PC `fo_liquidity.log` not read (unreachable).
+- **Books at 10:15 (net = equity incl. open marks; start Rs.2,00,000 unless noted):**
+
+| Account | Realized | Unrealized | Net equity |
+|---|---|---|---|
+| PAPER_2L | -3,650 | 0 | 1,96,350 |
+| PAPER_2L_ROT | -15,308 | -13,241 | 1,71,452 |
+| PAPER_2L_LIVE | -10,509 | -12,775 | 1,76,716 |
+| PAPER_SHADOW_LEARNER | +56,671 | -2,31,277 (21 open) | 25,395 |
+| PAPER_2L_LIVE_GEX | -11,812 | 0 | 1,88,188 |
+| PAPER_TIP_SANDBOX (start 20,000) | 0 | 0 | 20,000 |
+
+  Learner net was already 30,529 at the 12-04 15:45 mark (26,672 on 12-03), so its large open loss is not new today. No `paper_account_events` rows dated 12-07 (no new fills, exits or refusals yet today). Last events were 12-04 15:30 (pending locks expired; learner entry refused "market closed at approval"). Market loop log today: NIFTY MID SELECT no proposal (R:R 0.97 < 1.5); learner long_call rejected by the Rs.15,000 premium cap (#182); a live-account SELL 1080PE abstained on a quote >50% off last.
+- **Errors:** no log file modified today contains `Traceback`.
+- **Not read / unverified:** Mini PC state; journal lot sizes (no rows); the learner's 21 open positions were not itemised.

@@ -2623,7 +2623,7 @@ what the clock promises and what Dept 5 will have to rule on. Needs a decision.
 - **Errors:** no log file modified today contains `Traceback`.
 - **Not read / unverified:** Mini PC state; journal lot sizes (no rows); the learner's 21 open positions were not itemised.
 
-## 2026-12-23 (Wed, ~20:15 IST) — why the main books stopped entering: auto-approve has been paused since 11-09 (VERIFIED read-only on the VM; not a code fault)
+## 2026-12-23 (Wed, ~20:00 IST) — why the main books stopped entering: auto-approve has been paused since 11-09 (VERIFIED read-only on the VM; not a code fault)
 - **Cause:** `data/human_pulse.json` on the VM has `last_human_action` 2026-09-25. `config.json` `auto_approve_unsupervised_days` = 30, so `human_pulse.auto_approve_tripped()` turned True on the 31st weekday, 2026-11-09. It returns True today (63 weekdays). The last approved main-book entry is dated 2026-11-06. Since then every proposal stays `pending_approval` and its lock expires at 15:30. The "unsupervised" card's `alerted_at` is 2026-11-23.
 - **This corrects the 12-04 HANDOVER**, which dated the stop to ~11-24 from `venue_fill` rows and listed the 2.5% cap, no-quote and GEX refusals first. Those refusals are real, but on PAPER_10L the pause alone stops every entry.
 - **To re-arm:** any human Approve/Reject (Discord `/pending`, or `--review-pending`). Owner's call; not done by the agent. `/pending` does not need `AUTHORIZED_DISCORD_USER_ID` (read in code, not tapped).

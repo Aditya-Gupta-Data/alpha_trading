@@ -43,6 +43,12 @@ the agent's job under the Session Wrap rule above.
 > section contradicts a newer one, **the newer one wins.** For the narrative
 > arc, see `PROJECT_TIMELINE.md`; for the reasoning, `DECISIONS.md`.
 
+## 2026-12-23 (Wed) — owner back; nothing deployed; main books idle because auto-approve is PAUSED
+
+- **Live:** VM on `9283918`, services active, all watched files fresh, Dhan data plan Active to 2027-01-23.
+- **Do first (owner):** auto-approve has been paused since 2026-11-09 (no human action since 09-25, limit 30 weekdays). One Approve/Reject in Discord `/pending` re-arms it. Detail: ledger 12-23. This replaces the "cause not diagnosed" item in the 12-04 block.
+- **Open:** all 6 commodity contract ids in `cross_asset` are expired (0/6 captured, no trading effect known). Tip desk still needs its two Discord IDs. Tailscale is stopped on the Mac, so agents cannot reach the Mini PC.
+
 ## 2026-12-05 (Sat) — owner away from the Mac until 2026-12-16; nothing deployed
 
 - **Mac-off check (12:36 IST, verified):**

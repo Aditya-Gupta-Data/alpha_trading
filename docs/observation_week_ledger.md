@@ -2622,3 +2622,14 @@ what the clock promises and what Dept 5 will have to rule on. Needs a decision.
   Learner net was already 30,529 at the 12-04 15:45 mark (26,672 on 12-03), so its large open loss is not new today. No `paper_account_events` rows dated 12-07 (no new fills, exits or refusals yet today). Last events were 12-04 15:30 (pending locks expired; learner entry refused "market closed at approval"). Market loop log today: NIFTY MID SELECT no proposal (R:R 0.97 < 1.5); learner long_call rejected by the Rs.15,000 premium cap (#182); a live-account SELL 1080PE abstained on a quote >50% off last.
 - **Errors:** no log file modified today contains `Traceback`.
 - **Not read / unverified:** Mini PC state; journal lot sizes (no rows); the learner's 21 open positions were not itemised.
+
+## 2026-12-23 (Wed, ~20:15 IST) — why the main books stopped entering: auto-approve has been paused since 11-09 (VERIFIED read-only on the VM; not a code fault)
+- **Cause:** `data/human_pulse.json` on the VM has `last_human_action` 2026-09-25. `config.json` `auto_approve_unsupervised_days` = 30, so `human_pulse.auto_approve_tripped()` turned True on the 31st weekday, 2026-11-09. It returns True today (63 weekdays). The last approved main-book entry is dated 2026-11-06. Since then every proposal stays `pending_approval` and its lock expires at 15:30. The "unsupervised" card's `alerted_at` is 2026-11-23.
+- **This corrects the 12-04 HANDOVER**, which dated the stop to ~11-24 from `venue_fill` rows and listed the 2.5% cap, no-quote and GEX refusals first. Those refusals are real, but on PAPER_10L the pause alone stops every entry.
+- **To re-arm:** any human Approve/Reject (Discord `/pending`, or `--review-pending`). Owner's call; not done by the agent. `/pending` does not need `AUTHORIZED_DISCORD_USER_ID` (read in code, not tapped).
+- **Books 12-04 15:30 -> 12-23 16:45 (net):** 10L 10,76,328 -> 10,50,424; 2L 1,96,350 unchanged; ROT 1,71,484 -> 1,72,452; LIVE 1,76,691 -> 1,77,435; LIVE_GEX 1,88,188 unchanged; learner 30,529 -> -1,436. PAPER_EVENTS: 0 positions ever.
+- **12-23:** two HDFCBANK spreads (`7da29e4f` -12,240, `8be5df84` -24,708) closed at the pre-expiry exit; the 10L daily breaker tripped at 3.319% and blocks entries for the day.
+- **Dhan plan renewed:** `/v2/profile` reads Active, valid to 2027-01-23.
+- **Open: `cross_asset` captures 0/6 commodities.** All contract ids are expired (CRUDE 11-19; ZINC, COPPER, ALUMINIUM 11-30; GOLD, SILVER 12-04). Not fixed.
+- **Mini PC:** not reachable from the Mac because Tailscale is stopped on the Mac. The VM received the `as_of 2026-12-23` F&O file at 19:30, so the node is running.
+

@@ -43,13 +43,13 @@ the agent's job under the Session Wrap rule above.
 > section contradicts a newer one, **the newer one wins.** For the narrative
 > arc, see `PROJECT_TIMELINE.md`; for the reasoning, `DECISIONS.md`.
 
-## 2026-12-26 (Sat) — the owner-absence pause on auto-approve is REMOVED in code (#193); NOT committed, NOT deployed
+## 2026-12-26 (Sat) — DEPLOYED #193: auto-approve no longer pauses when the owner is away (VM on `e08e72b`)
 
-- **Changed (Mac working tree, on `main`):** `src/human_pulse.py`, its tests and `auto_approve_unsupervised_days` deleted; auto-approve no longer depends on a recent human action. Full suite: 3,628 passed.
-- **Live:** the VM was not touched or read this session. It was last verified on `9283918` (12-23), where the pause was tripped and the main books idle.
-- **Next:** commit, push, deploy to the VM while the market is closed and restart the services, then check that the next proposal is auto-approved. Until then the 12-23 step below (one Approve/Reject in `/pending`) still re-arms it.
-- **Know this:** with #187 and #193 together, nothing automatic stops a slow loss or a long absence. The 3% daily breaker, recon halt, `/halt` and the per-trade gates remain.
-- **Open:** the other 12-23 items are unchanged.
+- **Live (verified 15:35 IST, market closed):** VM on `e08e72b`; `alpha-trading`, `alpha-discord-bot`, `cloudflared-tunnel` active; health ok; 120 scoped tests passed there (3,628 full on the Mac). `PAPER_AUTO_APPROVE` reads on. No halt is latched on any paper account.
+- **Do first (next session day):** confirm a main-book proposal is auto-approved. Not yet observed live. Entries can still be refused by the 2.5% lot cap, missing quotes or GEX steering (12-04 list).
+- **Know this:** with #187 and #193 together, nothing automatic stops a slow loss or a long owner absence. Realized drawdown is past 10% on PAPER_10L (11.66%), PAPER_2L (12.02%) and ROT (14.87%): recorded, not enforced. The 3% daily breaker, recon halt, `/halt` and the per-trade gates remain.
+- **Not updated:** the Mini PC (still `9283918` as last verified 12-04; it does not trade). The restart rotated the VM gateway's quick-tunnel URL.
+- **Open:** all 6 commodity ids in `cross_asset` are expired; the tip desk needs its two Discord IDs; Tailscale on the Mac was stopped (12-23, not rechecked).
 
 ## 2026-12-23 (Wed) — owner back; nothing deployed; main books idle because auto-approve is PAUSED
 

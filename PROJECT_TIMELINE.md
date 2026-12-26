@@ -235,6 +235,12 @@ regenerates that day's entry rather than duplicating it.
 
 <!-- WRAP_SESSION:INSERT_BELOW -->
 
+### 2026-12-26 · 2 commits · 19 files touched
+
+- `c5ae170` docs: 12-26 — #193 deployed to the VM
+- `e08e72b` feat(proposer): auto-approve no longer pauses when the owner is away (#193)
+
+
 ### 2026-12-04 · 3 commits · 21 files touched
 
 - `4acc27e` docs: 12-04 deploy of #191 + Issue 64 + #192 — HANDOVER state, ledger note

@@ -26,15 +26,15 @@ listed at the bottom.
 
 <!-- BEGIN AUTO: scripts/branch_report.py -->
 
-## Snapshot 2026-12-04 (compared against `origin/main` at 9283918 2026-12-04)
+## Snapshot 2026-12-26 (compared against `origin/main` at e08e72b 2026-12-26)
 
 **9 branch(es) hold work not in main.** STALE = no commit for over 30 days: probably abandoned or superseded; read it before merging or deleting.
 
 ### `claude/adoring-rubin-do2j66` — STALE
 
 - **Where:** local
-- **Last commit:** 2026-10-28 by mahakagrawal963-hub (37 days ago)
-- **Not in main:** 1 commit(s); main is 202 commits ahead of this branch
+- **Last commit:** 2026-10-28 by mahakagrawal963-hub (59 days ago)
+- **Not in main:** 1 commit(s); main is 210 commits ahead of this branch
 
 **Commits not in main (oldest first):**
 
@@ -44,11 +44,11 @@ listed at the bottom.
 
     PROP_ROADMAP.md | 18 +++++++++++++++++-
 
-### `feature/direction-backtest` — ACTIVE
+### `feature/direction-backtest` — STALE
 
 - **Where:** local, origin; checked out at `/private/tmp/claude-501/-Users-adityagupta-Documents-Claude-alpha-trading/97350a14-1ddc-487e-9acf-568ca4a806d4/scratchpad/wtdir`
-- **Last commit:** 2026-11-06 by mahakagrawal963-hub (28 days ago)
-- **Not in main:** 1 commit(s); main is 27 commits ahead of this branch
+- **Last commit:** 2026-11-06 by mahakagrawal963-hub (50 days ago)
+- **Not in main:** 1 commit(s); main is 35 commits ahead of this branch
 
 **Commits not in main (oldest first):**
 
@@ -60,11 +60,11 @@ listed at the bottom.
     src/research/direction_backtest.py | 148 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     tests/test_direction_backtest.py   |  48 +++++++++++++++++++
 
-### `feature/graphrag-altdata-wiring` — ACTIVE
+### `feature/graphrag-altdata-wiring` — STALE
 
 - **Where:** local, origin
-- **Last commit:** 2026-11-06 by mahakagrawal963-hub (28 days ago)
-- **Not in main:** 1 commit(s); main is 73 commits ahead of this branch
+- **Last commit:** 2026-11-06 by mahakagrawal963-hub (50 days ago)
+- **Not in main:** 1 commit(s); main is 81 commits ahead of this branch
 - **⚠️ Decision number clash #177:** the branch uses it for "15 MORE NEWS FEEDS FOR THE GRAPHRAG SHADOW ONLY; SHADOW CAP 300 → 600 (owner, 2026-11-06)."; main already uses it for "ALTDATA EDGE-CLASS PROVING COURT; PROMOTION IS A PERSON'S COMMAND (architect directive, 2026-11-03).". Renumber before merging.
 
 **Commits not in main (oldest first):**
@@ -81,11 +81,11 @@ listed at the bottom.
     src/knowledge_graph/graphrag_news_shadow.py | 29 ++++++++++++++++++++++++++---
     tests/test_graphrag_news_shadow.py          | 16 ++++++++++++++++
 
-### `feature/graphrag-filings-backtest` — ACTIVE
+### `feature/graphrag-filings-backtest` — STALE
 
 - **Where:** local, origin; checked out at `/private/tmp/claude-501/-Users-adityagupta-Documents-Claude-alpha-trading/97350a14-1ddc-487e-9acf-568ca4a806d4/scratchpad/wtbt`
-- **Last commit:** 2026-11-07 by mahakagrawal963-hub (27 days ago)
-- **Not in main:** 5 commit(s); main is 29 commits ahead of this branch
+- **Last commit:** 2026-11-07 by mahakagrawal963-hub (49 days ago)
+- **Not in main:** 5 commit(s); main is 37 commits ahead of this branch
 
 **Commits not in main (oldest first):**
 
@@ -102,11 +102,11 @@ listed at the bottom.
     scripts/backtest_filings_runner.ps1 |  34 +++++++++
     tests/test_backtest_filings.py      |  96 +++++++++++++++++++++++++
 
-### `feature/option-pnl-sim` — ACTIVE
+### `feature/option-pnl-sim` — STALE
 
 - **Where:** local, origin; checked out at `/private/tmp/claude-501/-Users-adityagupta-Documents-Claude-alpha-trading/97350a14-1ddc-487e-9acf-568ca4a806d4/scratchpad/wtopt`
-- **Last commit:** 2026-11-07 by mahakagrawal963-hub (27 days ago)
-- **Not in main:** 6 commit(s); main is 27 commits ahead of this branch
+- **Last commit:** 2026-11-07 by mahakagrawal963-hub (49 days ago)
+- **Not in main:** 6 commit(s); main is 35 commits ahead of this branch
 
 **Commits not in main (oldest first):**
 
@@ -130,8 +130,8 @@ listed at the bottom.
 ### `ccr-205cd70d-ntl0gx` — STALE
 
 - **Where:** origin
-- **Last commit:** 2026-11-02 by Claude (32 days ago)
-- **Not in main:** 1 commit(s); main is 87 commits ahead of this branch
+- **Last commit:** 2026-11-02 by Claude (54 days ago)
+- **Not in main:** 1 commit(s); main is 95 commits ahead of this branch
 - **⚠️ Decision number clash #176:** the branch uses it for "STOCK OPTIONS ARE COLLARED AT 33% OF THE ACTIVE OPTIONS BUDGET; INDEX OPTIONS AND THE SHADOW LEARNER ARE UNTOUCHED (owner, 2026-11-02)."; main already uses it for "CORPORATE RISK VETO TRIAGES THE NSE LABEL FIRST: DETERMINISTIC TABLE, NOT AN LLM (owner, 2026-11-02; recorded 2026-11-03).". Renumber before merging.
 
 **Commits not in main (oldest first):**
@@ -159,11 +159,11 @@ listed at the bottom.
     src/proposal_ledger.py          |   3 +
     tests/test_equity_option_cap.py | 176 +++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-### `ccr-c531c968-ocq32j` — ACTIVE
+### `ccr-c531c968-ocq32j` — STALE
 
 - **Where:** origin
-- **Last commit:** 2026-11-22 by Claude (12 days ago)
-- **Not in main:** 4 commit(s); main is 22 commits ahead of this branch
+- **Last commit:** 2026-11-22 by Claude (34 days ago)
+- **Not in main:** 4 commit(s); main is 30 commits ahead of this branch
 
 **Commits not in main (oldest first):**
 
@@ -183,8 +183,8 @@ listed at the bottom.
 ### `claude/back-after-long-1cyewz` — STALE
 
 - **Where:** origin
-- **Last commit:** 2026-09-09 by Claude (86 days ago)
-- **Not in main:** 2 commit(s); main is 467 commits ahead of this branch
+- **Last commit:** 2026-09-09 by Claude (108 days ago)
+- **Not in main:** 2 commit(s); main is 475 commits ahead of this branch
 
 **Commits not in main (oldest first):**
 
@@ -205,8 +205,8 @@ listed at the bottom.
 ### `claude/hello-d9m45n` — STALE
 
 - **Where:** origin
-- **Last commit:** 2026-07-22 by Claude (135 days ago)
-- **Not in main:** 9 commit(s); main is 634 commits ahead of this branch
+- **Last commit:** 2026-07-22 by Claude (157 days ago)
+- **Not in main:** 9 commit(s); main is 642 commits ahead of this branch
 
 **Commits not in main (oldest first):**
 

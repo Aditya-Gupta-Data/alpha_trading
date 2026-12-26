@@ -439,8 +439,6 @@ def test_auto_approve_reports_the_refusal_and_leaves_the_entry_pending(monkeypat
     monkeypatch.setattr(op, "_judge_shadow_accounts", lambda *a, **k: {})
     monkeypatch.setattr("src.exposure_gate.gate_entry", lambda *a, **k: (True, None))
     monkeypatch.setattr(pm, "gate_headless_entry", lambda *a, **k: (True, "locked"))
-    from src import human_pulse
-    monkeypatch.setattr(human_pulse, "auto_approve_tripped", lambda *a, **k: False)
     res = op.run_headless("NIFTY 50", state={})
     assert res["proposed"] is True and res["auto_approved"] is False
     assert "forced pre-expiry exit window" in res["reason"]

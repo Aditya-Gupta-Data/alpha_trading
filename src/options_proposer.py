@@ -1404,22 +1404,6 @@ def run_headless(underlying: str = "NIFTY 50", state: dict = None) -> dict:
     # a run that was promised its own capital world (see the gate comment
     # above). Sandbox callers decide their own entries.
     auto_mode = paper_auto_approve_enabled() and "book" not in state
-    # Phase 3 (§6.6) engagement tripwire: full autonomy is a supervision
-    # contract, not abandonment. No human action for N trading days while
-    # auto-approve is ON -> NEW auto-approvals pause (the entry stays
-    # pending, which decision #31 already tracks hypothetically) and one
-    # "unsupervised" card fires per pause episode. Any human decision
-    # re-arms instantly (decide_pending touches the pulse). Fail-open: a
-    # tripwire error never changes behavior.
-    if auto_mode:
-        try:
-            from src import human_pulse
-            if human_pulse.auto_approve_tripped():
-                auto_mode = False
-                if human_pulse.should_alert_once():
-                    _notify_discord(human_pulse.unsupervised_card())
-        except Exception:
-            pass
     if auto_mode:
         action_note = ("auto-proposed by the market loop — PAPER_AUTO_APPROVE "
                        f"is ON, so trade id `{entry['short_id']}` is being "
@@ -1574,15 +1558,6 @@ def decide_pending(trade_id: str, approve: bool, why: str = "",
     ledger line per entry per day; an AUTO-approval's block is announced on
     Discord once per entry per day (a human's tap gets its door's answer)."""
     today = _today()
-    if human:
-        # Phase 3 (§6.6): any human decision — button, CLI, either verdict
-        # — is the pulse that keeps full autonomy armed. Recorded before
-        # the lookup so even a not_found tap counts as presence.
-        try:
-            from src import human_pulse
-            human_pulse.touch("decide_pending")
-        except Exception:
-            pass
     # F18 + Fix G: an approval the exit-window gate or the #68 re-check is
     # going to refuse needs no quotes — skip both network prefetches. Only
     # an optimisation: both verdicts are made again inside the lock, on the

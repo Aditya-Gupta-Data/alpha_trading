@@ -606,8 +606,6 @@ def test_auto_approve_reports_the_block_once_and_retries_stay_silent(doors, monk
     monkeypatch.setattr(op, "_judge_shadow_accounts", lambda *a, **k: {})
     monkeypatch.setattr("src.exposure_gate.gate_entry", lambda *a, **k: (True, "allowed"))
     monkeypatch.setattr(pm, "gate_headless_entry", lambda *a, **k: (True, "locked"))
-    from src import human_pulse
-    monkeypatch.setattr(human_pulse, "auto_approve_tripped", lambda *a, **k: False)
 
     res = op.run_headless("NIFTY 50", state={})
 

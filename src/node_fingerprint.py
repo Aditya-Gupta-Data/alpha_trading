@@ -47,7 +47,7 @@ ARTIFACTS = (
     "data/darling_tiers.json", "data/darlings_levels.json", "data/darlings_valuation.json",
     "data/darlings_queue.json", "data/darling_ids.json", "data/fo_liquidity.json",
     "data/sector_index_bars.json", "data/news_sentiment.json", "data/market_snapshot.json",
-    "data/dashboard_benchmarks.json", "data/human_pulse.json", "data/portfolio.json",
+    "data/dashboard_benchmarks.json", "data/portfolio.json",
     "logs/equity_shadow_journal.jsonl", "logs/macro_regime_declarations.jsonl",
     "logs/macro_strategy_scores.jsonl", "data/journal.jsonl",
 )

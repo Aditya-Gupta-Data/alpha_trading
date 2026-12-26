@@ -2633,3 +2633,5 @@ what the clock promises and what Dept 5 will have to rule on. Needs a decision.
 - **Open: `cross_asset` captures 0/6 commodities.** All contract ids are expired (CRUDE 11-19; ZINC, COPPER, ALUMINIUM 11-30; GOLD, SILVER 12-04). Not fixed.
 - **Mini PC:** not reachable from the Mac because Tailscale is stopped on the Mac. The VM received the `as_of 2026-12-23` F&O file at 19:30, so the node is running.
 
+## 2026-12-26 (Sat) — follow-up to 12-23: the auto-approve pause removed in code (#193), NOT deployed
+- `human_pulse` and its config key deleted by owner directive. Full suite on the Mac: 3,628 passed. Not verified on the VM: it still runs the old code, and whether the owner has re-armed it since 12-23 was not checked.

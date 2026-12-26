@@ -52,7 +52,6 @@
   "equity_desk_enabled": true,
   "treasury_enabled": true,
   "adaptive_sizing_enabled": true,
-  "auto_approve_unsupervised_days": 30,
   "discord_budget_enabled": true,
   "discord_daily_budget": 7,
   "treasury_equity_min_pct": 15.0,

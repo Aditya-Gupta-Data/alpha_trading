@@ -282,8 +282,8 @@ or touch a lock (guard tests grep the source).
    `regime_filters` veto bullish index spreads on distribution and disable
    short premium in a crisis.
 6. **Approval**: `PAPER_AUTO_APPROVE` or a Discord button, both through the
-   single mutation seam `options_proposer.decide_pending`; the `human_pulse`
-   tripwire disarms auto-approval after 3 unattended trading days.
+   single mutation seam `options_proposer.decide_pending`. Auto-approval does not pause when the
+   owner is away (the `human_pulse` tripwire was removed, #193).
 
 ### 4.2 Exits and settlement (one path: `plan_tracker`)
 

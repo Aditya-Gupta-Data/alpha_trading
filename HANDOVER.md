@@ -43,6 +43,14 @@ the agent's job under the Session Wrap rule above.
 > section contradicts a newer one, **the newer one wins.** For the narrative
 > arc, see `PROJECT_TIMELINE.md`; for the reasoning, `DECISIONS.md`.
 
+## 2026-12-26 (Sat) — the owner-absence pause on auto-approve is REMOVED in code (#193); NOT committed, NOT deployed
+
+- **Changed (Mac working tree, on `main`):** `src/human_pulse.py`, its tests and `auto_approve_unsupervised_days` deleted; auto-approve no longer depends on a recent human action. Full suite: 3,628 passed.
+- **Live:** the VM was not touched or read this session. It was last verified on `9283918` (12-23), where the pause was tripped and the main books idle.
+- **Next:** commit, push, deploy to the VM while the market is closed and restart the services, then check that the next proposal is auto-approved. Until then the 12-23 step below (one Approve/Reject in `/pending`) still re-arms it.
+- **Know this:** with #187 and #193 together, nothing automatic stops a slow loss or a long absence. The 3% daily breaker, recon halt, `/halt` and the per-trade gates remain.
+- **Open:** the other 12-23 items are unchanged.
+
 ## 2026-12-23 (Wed) — owner back; nothing deployed; main books idle because auto-approve is PAUSED
 
 - **Live:** VM on `9283918`, services active, all watched files fresh, Dhan data plan Active to 2027-01-23.

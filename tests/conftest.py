@@ -159,17 +159,6 @@ def _no_ambient_engine_switches(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
-def _isolated_human_pulse(monkeypatch, tmp_path):
-    """Point the engagement tripwire at a per-test temp file. `touch()`
-    and `should_alert_once()` are muzzled under pytest on the default
-    path, but `auto_approve_tripped()` READS it — and a read of live
-    supervision state is what made the VM failure order-dependent."""
-    from src import human_pulse
-    monkeypatch.setattr(human_pulse, "PULSE_PATH",
-                        tmp_path / "human_pulse.json")
-
-
-@pytest.fixture(autouse=True)
 def _isolated_brain_map(monkeypatch, tmp_path):
     """`brain_map.connect()` with no path opens (and creates, and writes)
     the real data/brain_map.db. 77 tests in 26 files reached it that way

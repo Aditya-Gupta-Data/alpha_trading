@@ -31,9 +31,8 @@ During the window it supervises the two live loops as asyncio tasks:
          Approve/Reject buttons execute; with PAPER_AUTO_APPROVE=1 in the
          environment (the VM's deployed setting since 2026-07-10),
          headless proposals auto-approve through the SAME decide_pending
-         path a human tap takes — paper-only either way, and the
-         engagement tripwire (src/human_pulse.py) alerts when the owner
-         hasn't been seen for days.
+         path a human tap takes — paper-only either way, with no
+         pause when the owner is away (#193).
 
   EXIT   live_bridge.run_live_loop: every minute, live ticks are folded
          into candles and every ACTIVE open spread is marked against the

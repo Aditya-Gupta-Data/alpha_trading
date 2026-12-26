@@ -62,8 +62,7 @@ NOT_ON_NODE_BY_DESIGN = node_role.NEVER_ON_NODE
 # The node does not trade (#146): its book differs from the VM's by construction, so these are info.
 TRADING_TABLES = set(nf.TABLES + nf.SMALL_TABLES) - {"events", "graph_edges", "semantic_nodes",
                                                     "daily_context", "simulated_trades"}
-TRADING_ARTIFACTS = {"data/journal.jsonl", "logs/equity_shadow_journal.jsonl", "data/portfolio.json",
-                     "data/human_pulse.json"}
+TRADING_ARTIFACTS = {"data/journal.jsonl", "logs/equity_shadow_journal.jsonl", "data/portfolio.json"}
 BY_DESIGN = "by design: the VM is the only execution node, the node does not trade (#146)"
 # Content differs by nature (LLM output, a snapshot of a moving market): freshness only.
 NONDETERMINISTIC = {"data/news_sentiment.json", "data/market_snapshot.json"}

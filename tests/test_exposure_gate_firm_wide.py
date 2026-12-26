@@ -455,9 +455,6 @@ def world(monkeypatch, tmp_path):
     monkeypatch.setattr("src.notifier.fire_broadcast", lambda *a, **k: None)
     monkeypatch.setattr("src.confluence.evidence.capture_for_entry",
                         lambda *a, **k: None)
-    from src import human_pulse
-    monkeypatch.setattr(human_pulse, "auto_approve_tripped",
-                        lambda *a, **k: False)
     monkeypatch.setattr(op, "build_proposal", lambda underlying, **kw: {
         "proposal": {"ticker": MID, "shares": 360, "price": 40.08,
                      "spread": _mid_spread(), "lots": 3, "vix": 13.0,

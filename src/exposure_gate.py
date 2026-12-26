@@ -457,7 +457,7 @@ def _log_block(ticker, direction, strategy, blocked_by, view, *,
 
 # Architect ruling (2026-10-06, Chunk 2 Fix G): the slot is re-checked at
 # the moment of APPROVAL, not only at proposal. A pending entry can wait
-# hours (auto-approve paused by the human_pulse tripwire, a late tap), and
+# hours (auto-approval declined, a late tap), and
 # in that window another position on the same underlying+direction can
 # open in ANY account: a second pending entry approved first (gate_entry
 # never counts pending rows, so two can be pending on one slot at once),

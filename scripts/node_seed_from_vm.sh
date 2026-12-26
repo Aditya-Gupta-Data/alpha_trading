@@ -71,7 +71,7 @@ PYEOF
 
 step "Installing on the node (existing copies backed up first)"
 BK="data/seed_backup_$(date +%Y%m%d-%H%M%S)"; mkdir -p "$BK" data logs
-for f in data/brain_map.db data/journal.jsonl data/portfolio.json data/human_pulse.json; do [ -f "$f" ] && cp -p "$f" "$BK/"; done
+for f in data/brain_map.db data/journal.jsonl data/portfolio.json; do [ -f "$f" ] && cp -p "$f" "$BK/"; done
 rm -f data/brain_map.db-journal data/brain_map.db-wal data/brain_map.db-shm
 cp "$SEED/brain_map.db" data/brain_map.db && cp "$SEED/journal.jsonl" data/journal.jsonl
 tar xzf "$SEED/state.tgz" -C .

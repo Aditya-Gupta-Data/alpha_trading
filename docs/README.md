@@ -20,6 +20,7 @@ decision. When a spec's header and this index disagree, trust this index, then
 | [observation_week_ledger.md](observation_week_ledger.md) | The incident ledger: every bug and hotfix, verified facts only (Issues 1–58+) | Current, append-only |
 | [hypotheses.md](hypotheses.md) | Ideas waiting for the Proving Court; none is a live rule | Current |
 | [dev_workflow.md](dev_workflow.md) | How to work in the repo: scoped tests, full suite as the gate, parallel lanes | Current |
+| [learning/edge_gap_socratic_progress.md](learning/edge_gap_socratic_progress.md) | Saved progress for the `/socratic-tutor` course on why the desk has no proven edge yet | In progress (12-30); a learning record, not a spec |
 
 ## Feature specs for things that are built
 

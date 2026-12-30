@@ -1,16 +1,17 @@
 # ACCOUNTS.md — the paper accounts, and what each one is for
 
 *Written 2026-11-06 from `src/portfolio_manager.py`, `config.json` and
-`DECISIONS.md`. All money here is paper. There is no broker order path in the
+`DECISIONS.md`; re-checked against the code 2026-12-30 (added PAPER_TIP_SANDBOX,
+#189). All money here is paper. There is no broker order path in the
 repository.*
 
-The desk runs **seven paper accounts** in one database (`data/brain_map.db` on
+The desk runs **eight paper accounts** in one database (`data/brain_map.db` on
 the GCP VM). They share one signal engine but are separate books: each has its
 own cash, margin locks, equity curve, halts and Discord verdicts. Most exist to
 answer one question about the strategy, so read them as experiments run side
-by side rather than as seven portfolios.
+by side rather than as eight portfolios.
 
-## The seven accounts
+## The eight accounts
 
 | Account | Start capital | Gets its trades from | Prices and exits how | Question it answers | Decision |
 |---|---|---|---|---|---|
@@ -21,10 +22,11 @@ by side rather than as seven portfolios.
 | `PAPER_2L_LIVE_GEX` | ₹2,00,000 | Like PAPER_2L_LIVE, but steered by the dealer-gamma (GEX) zone | Live crossed quotes, like PAPER_2L_LIVE | Does choosing the structure by gamma zone improve results? | #161 |
 | `PAPER_SHADOW_LEARNER` | ₹2,00,000 | **Every raw setup**, including ones the advisory, the one-per-underlying rule (#68) and the cooldown would block. From 11-06 also long calls/puts (₹15,000 premium cap) | Live crossed quotes | Sample size for the Proving Court: what would happen if we took everything? Exempt from the ruin halt | #140, #182 |
 | `PAPER_EVENTS` | ₹10,00,000 | Event cards from the event engine (policy news → LLM-estimated exposure → our materiality arithmetic → "priced in?" check), built on the Mini PC | Long OTM calls/puts only, bought at the ask, ≤ ₹5,000 risk per trade; settles itself | Can scheduled policy events be traded systematically? Isolated: never a copy of the primary | #156 |
+| `PAPER_TIP_SANDBOX` | ₹20,000 (`tip_desk.sandbox_capital_rs`) | Tips the owner pastes into the private Discord `#tip-desk` channel: a rule parser (no LLM) turns each into a card, and only the owner's [Confirm Paper] tap opens it | Re-quoted live at the tap, crossed; the VM manager (cron #41) runs stop / T1 / trail / 15:15 square-off. Sized by total premium (≤ ₹10,000 a tip) | Do a tipster's calls make money when taken mechanically? Arm 2 grades every called direction 1D/5D without trading it | #189 |
 
 `LIVE_ACCOUNTS` in the code (books that price and settle themselves) =
 PAPER_2L_LIVE, PAPER_SHADOW_LEARNER, PAPER_2L_LIVE_GEX. `ISOLATED_ACCOUNTS` (books
-with their own engine) = PAPER_EVENTS. `ROTATION_ACCOUNTS` = PAPER_2L_ROT.
+with their own engine) = PAPER_EVENTS, PAPER_TIP_SANDBOX. `ROTATION_ACCOUNTS` = PAPER_2L_ROT.
 
 ## The equity desk lives inside PAPER_10L
 
@@ -64,7 +66,10 @@ engine still runs on the flat per-account ledger.
 
 - Live state: the React desk on the dashboard box (Portfolios tab, #183), fed
   by the VM's mirror push every 15 minutes.
-- Most recent figures in the docs: HANDOVER.md, 2026-11-06 blocks. On the
+- Most recent figures in the docs: the 2026-12-04 HANDOVER block (all books,
+  PAPER_10L included) and the 2026-12-07 ledger entry (the ₹2L books, the learner
+  and the tip sandbox). The 11-06 figures below are kept as history.
+- Figures from 2026-11-06: On the
   15:46 readings that day, true-equity drawdowns were PAPER_10L 12.07%,
   PAPER_2L_ROT 12.14%, PAPER_2L_LIVE 12.53%, PAPER_2L_LIVE_GEX 5.25%; PAPER_2L
   was already latched (realized 10.04%). HANDOVER expected 10L, ROT and LIVE

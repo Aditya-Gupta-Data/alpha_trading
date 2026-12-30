@@ -43,6 +43,16 @@ the agent's job under the Session Wrap rule above.
 > section contradicts a newer one, **the newer one wins.** For the narrative
 > arc, see `PROJECT_TIMELINE.md`; for the reasoning, `DECISIONS.md`.
 
+## 2026-12-30 (Wed) — docs only: the written index refreshed against the code; nothing deployed, no code changed
+
+- **What changed:**
+  - `MODULES.md`: a 12-30 header with counted figures. Every `src/` file is now named: the event engine's and tip desk's files are listed inside their package rows. The documentation table is rebuilt; it had pointed at `OVERVIEW.md`, `PLAN.md`, `VISION_PLAN.md` and `docs/SYSTEM_MAP_AND_AUDIT.md`, which moved to `docs/archive_v0/` on 11-06.
+  - `docs/ACCOUNTS.md`: eight accounts. `PAPER_TIP_SANDBOX` (#189) was missing.
+  - `docs/README.md`: review note and ledger range.
+  - `CLAUDE.md`: the counts. The suite is 3,628 tests, 71 s in a cloud container. Decisions run to #193. `setup_cron.sh` has 45 schedule lines, jobs numbered to #42.
+- **Not re-verified:** the Status cells in `docs/README.md` (last full review 11-06). `SYSTEM_XRAY.md` is a dated 08-05 audit of the VM. It is now labelled historical in MODULES; a fresh X-ray needs the VM.
+- **Still open, unchanged:** PR #17 (the 33% stock-option sub-cap, decision row numbered #176 on its branch) is still OPEN and now conflicts with `main`. It needs a rebase and a new decision number before it can merge. The 12-26 items below stand.
+
 ## 2026-12-26 (Sat) — DEPLOYED #193: auto-approve no longer pauses when the owner is away (VM on `e08e72b`)
 
 - **Live (verified 15:35 IST, market closed):** VM on `e08e72b`; `alpha-trading`, `alpha-discord-bot`, `cloudflared-tunnel` active; health ok; 120 scoped tests passed there (3,628 full on the Mac). `PAPER_AUTO_APPROVE` reads on. No halt is latched on any paper account.

@@ -19,7 +19,7 @@ having to explain it.
 Then, depending on the task:
 - changing behaviour → `ARCHITECTURE.md` (the 8-department map, the data flow)
 - finding a file → `MODULES.md`
-- asking "why is it like this?" → `DECISIONS.md` (186 numbered decisions as of 2026-11-06)
+- asking "why is it like this?" → `DECISIONS.md` (193 numbered decisions as of 2026-12-30)
 - which paper account does what → `docs/ACCOUNTS.md`
 - what is on a branch but not merged yet → `docs/BRANCHES.md`
 - whether a doc in `docs/` is still true → `docs/README.md` (the index)
@@ -93,7 +93,7 @@ apply to exactly one of four files; the other three were current.
 
 ## RULE 5 — What "live" means
 
-The live execution path is: the VM cron jobs in `scripts/setup_cron.sh` (numbered 1–38 on 2026-11-06), the
+The live execution path is: the VM cron jobs in `scripts/setup_cron.sh` (numbered 1–42, 45 schedule lines, on 2026-12-30), the
 3 Mac cron jobs, the 2 Mac LaunchAgents, the systemd services, and the MCP
 server in `.mcp.json`. **If a module is not reachable from one of those, it is
 not running** — whatever its docstring claims.
@@ -109,7 +109,7 @@ not running** — whatever its docstring claims.
 
 ## RULE 6 — Testing
 
-The suite is hermetic and fast: **3,516 tests, ~60 seconds** (2026-11-06; 2,216 on 2026-09-16;
+The suite is hermetic and fast: **3,628 tests, ~70 seconds** (2026-12-30; 3,516 on 2026-11-06; 2,216 on 2026-09-16;
 it was ~220 s while five tests were quietly dialling Dhan and Gemini — ledger
 Issue 29 — so a run that creeps back toward minutes is a leak, not growth).
 

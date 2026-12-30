@@ -1,6 +1,6 @@
 # docs/ — index
 
-*Last reviewed 2026-11-06. Every file in `docs/` is listed here with what it is
+*Last reviewed 2026-12-30 (every file in `docs/` confirmed listed and the ACCOUNTS row updated; the Status cells were not re-verified; full review 2026-11-06). Every file in `docs/` is listed here with what it is
 and whether it still describes the system. When you add a doc, add a row.*
 
 **How to read a doc's status:** many specs were written before they were built,
@@ -13,11 +13,11 @@ decision. When a spec's header and this index disagree, trust this index, then
 
 | File | What it is | Status |
 |---|---|---|
-| [ACCOUNTS.md](ACCOUNTS.md) | The seven paper accounts, what each one tests, the rules they share | Current (11-06) |
+| [ACCOUNTS.md](ACCOUNTS.md) | The eight paper accounts, what each one tests, the rules they share | Current (12-30: PAPER_TIP_SANDBOX added) |
 | [BRANCHES.md](BRANCHES.md) | Work on branches that is NOT in `main` yet, plus uncommitted edits | Regenerated at every session wrap |
 | [ARCHITECTURE_ROADMAP.md](ARCHITECTURE_ROADMAP.md) | The owner-fixed long-term build order: GraphRAG → Cycle Hunter → OMS / multi-bucket / multi-seat | Current order. Its header says "nothing built yet" (10-28), but Phases 1–3 were built since (#162–#166) |
 | [HOME_NODE_SETUP.md](HOME_NODE_SETUP.md) | The Mini PC analytics node: setup, roles, what it may never run | Current (#143–#149) |
-| [observation_week_ledger.md](observation_week_ledger.md) | The incident ledger: every bug and hotfix, verified facts only (Issues 1–58+) | Current, append-only |
+| [observation_week_ledger.md](observation_week_ledger.md) | The incident ledger: every bug and hotfix, verified facts only (Issues 1–64 on 12-30) | Current, append-only |
 | [hypotheses.md](hypotheses.md) | Ideas waiting for the Proving Court; none is a live rule | Current |
 | [dev_workflow.md](dev_workflow.md) | How to work in the repo: scoped tests, full suite as the gate, parallel lanes | Current |
 

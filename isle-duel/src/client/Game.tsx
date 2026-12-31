@@ -11,11 +11,17 @@ import { Die, ResIcon, TERRAIN } from './icons';
 import { advise, spotOf, type Advice } from './advice';
 import { store } from './identity';
 import { PairBadge } from './newyear';
+import { whyNot } from './why';
 import { chime, isMuted, setMuted } from './sound';
-import type { Table } from './table';
+import { toast, type Table } from './table';
 import { Dialog, Rules, useNow } from './ui';
 
 type Build = 'ROAD' | 'SETTLEMENT' | 'CITY';
+const NO_SPOT: Record<string, string> = {
+  Road: 'Every edge you can reach is taken.',
+  Settle: 'No open corner on your roads. Build a road first: settlements must be at least 2 edges apart.',
+  City: 'You need a settlement to turn into a city.',
+};
 const FACTION_LABEL: Record<Faction, string> = { NA: 'Alpha (slate)', NB: 'Beta (white)' };
 
 export function Game({ t, quit }: { t: Table; quit(): void }) {
@@ -115,7 +121,8 @@ export function Game({ t, quit }: { t: Table; quit(): void }) {
   const main = mine && g.phase === 'MAIN_TURN';
   const costButton = (label: string, cost: Partial<Hand>, why: string | null, on: boolean, click: () => void) => {
     const icons = RESOURCES.flatMap((r) => Array.from({ length: cost[r] ?? 0 }, (_, i) => ({ r, have: me.resources![r] > i })));
-    return <button key={label} className={`btn flex-col gap-0.5 px-0.5 ${on ? 'btn-on' : ''}`} aria-pressed={on} disabled={!main || why !== null || t.busy} onClick={click}
+    return <button key={label} className={`btn flex-col gap-0.5 px-0.5 ${on ? 'btn-on' : ''}`} aria-pressed={on} disabled={!main || (why !== null && why !== 'No spot') || t.busy}
+      aria-disabled={why === 'No spot' || undefined} onClick={why === 'No spot' ? () => toast(NO_SPOT[label] ?? 'No legal spot right now.', true) : click}
       title={`Costs ${RESOURCES.filter((r) => cost[r]).map((r) => `${cost[r]} ${r}`).join(', ')}`}>
       <span className="leading-none">{label}</span>
       {why && why !== 'cards' ? <span className="text-[11px] font-normal leading-[15px]">{why}</span>
@@ -136,7 +143,8 @@ export function Game({ t, quit }: { t: Table; quit(): void }) {
     </header>
 
     <main style={{ gridArea: 'board' }} className="relative min-h-0">
-      <Board game={g} targets={targets} selected={selected} onSelect={setSelected} onConfirm={confirm} busy={t.busy} hint={hint}>
+      <Board game={g} targets={targets} selected={selected} onSelect={setSelected} onConfirm={confirm} busy={t.busy} hint={hint}
+        onDenied={(id) => { if (targets) toast(whyNot(g, targets.piece, targets.owner, id, names), true); }}>
         <Banner t={t} opponent={other(you)} name={names[other(you)]} />
         <PairBadge small />
       </Board>

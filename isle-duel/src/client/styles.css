@@ -11,6 +11,7 @@
 
 @layer components {
   .btn { @apply inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-md border border-ink/25 bg-white px-3 text-[15px] font-semibold text-ink transition-colors hover:bg-sand disabled:cursor-not-allowed disabled:border-ink/10 disabled:opacity-45 disabled:hover:bg-white; }
+  .btn[aria-disabled='true'] { @apply border-ink/10 opacity-45 hover:bg-white; }
   .btn-main { @apply border-ink bg-ink text-paper hover:bg-deep disabled:hover:bg-ink; }
   .btn-on { @apply border-ink bg-[#F2C14E] hover:bg-[#F2C14E]; }
   .card { @apply rounded-lg bg-paper text-ink shadow-lg shadow-black/20; }
@@ -42,6 +43,8 @@
 /* New pieces drop into place, so an opponent's move is easy to spot. */
 .fresh { animation: land .55s cubic-bezier(.2, 1.6, .4, 1); transform-box: fill-box; transform-origin: center; }
 @keyframes land { 0% { transform: scale(2.1); opacity: 0; } }
+/* A closed spot that was tapped. */
+.denied { opacity: 0; pointer-events: none; animation: paid 2.4s ease-out; }
 /* Hexes that just paid out flash once. */
 .paid { opacity: 0; animation: paid 1.8s ease-out; }
 @keyframes paid { 15%, 60% { opacity: 1; } }

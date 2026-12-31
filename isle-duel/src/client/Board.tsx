@@ -77,9 +77,9 @@ const Terrain = memo(function Terrain({ board }: { board: BoardData }) {
 const TAP_SLOP = 9;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
-export function Board({ game, targets, selected, onSelect, onConfirm, busy, hint, children }: {
+export function Board({ game, targets, selected, onSelect, onConfirm, onDenied, busy, hint, children }: {
   game: GameView; targets: Targets | null; selected: string | null;
-  onSelect(id: string | null): void; onConfirm(id: string): void; busy: boolean; hint?: string | null; children?: ReactNode;
+  onSelect(id: string | null): void; onConfirm(id: string): void; onDenied(id: string): void; busy: boolean; hint?: string | null; children?: ReactNode;
 }) {
   const geo = geometry(game.board.mode);
   const box = useMemo(() => {
@@ -100,6 +100,7 @@ export function Board({ game, targets, selected, onSelect, onConfirm, busy, hint
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const gesture = useRef({ moved: false, multi: false });
   const [pxPerUnit, setPxPerUnit] = useState(1);
+  const [denied, setDenied] = useState<{ id: string; n: number } | null>(null);
 
   const posOf = useCallback((id: string): Point =>
     geo.vertices[id]?.pos ?? geo.edges[id]?.mid ?? geo.hexes[id].center, [geo]);
@@ -171,18 +172,27 @@ export function Board({ game, targets, selected, onSelect, onConfirm, busy, hint
     const m = world.current!.getScreenCTM()!;
     const p = { x: (clientX - m.e) / m.a, y: (clientY - m.f) / m.d };
     const reach = targets.kind === 'hex' ? 52 : Math.max(24 / m.a, 18);
-    let best: string | null = null; let bestD = reach;
-    for (const id of targets.ids) {
+    const away = (id: string) => {
       let q = posOf(id);
       if (targets.kind === 'edge') {
         const [a, b] = geo.edges[id].vertexIds.map((v) => geo.vertices[v].pos);
         const t = clamp(((p.x - a.x) * (b.x - a.x) + (p.y - a.y) * (b.y - a.y)) / ((b.x - a.x) ** 2 + (b.y - a.y) ** 2), 0.2, 0.8);
         q = { x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) };
       }
-      const d = Math.hypot(p.x - q.x, p.y - q.y);
-      if (d <= bestD) { best = id; bestD = d; }
-    }
-    if (best) choose(best); else onSelect(null);
+      return Math.hypot(p.x - q.x, p.y - q.y);
+    };
+    const nearest = (ids: string[]) => {
+      let best: string | null = null; let d = reach;
+      for (const id of ids) { const x = away(id); if (x <= d) { best = id; d = x; } }
+      return { id: best, d };
+    };
+    const good = nearest(targets.ids);
+    const all = Object.keys(targets.kind === 'edge' ? geo.edges : targets.kind === 'vertex' ? geo.vertices : geo.hexes);
+    const bad = nearest(all.filter((id) => !targets.ids.includes(id)));
+    // Legal spots get the benefit of the doubt, unless the finger is squarely on a closed one.
+    if (good.id && !(bad.id && bad.d * m.a < 6 && good.d * m.a > 11)) { setDenied(null); choose(good.id); return; }
+    onSelect(null);
+    if (bad.id) { setDenied((x) => ({ id: bad.id!, n: (x?.n ?? 0) + 1 })); onDenied(bad.id); }
   };
 
   const down = (e: PointerEvent) => {
@@ -266,6 +276,8 @@ export function Board({ game, targets, selected, onSelect, onConfirm, busy, hint
             {targets.kind === 'hex' && <polygon className="halo" points={hexPoints(p, 50)} fill="transparent" stroke={id === hint ? '#FFC629' : '#fff'} strokeWidth={id === hint ? 11 : 4} />}
           </g>;
         })}
+        {denied && targets && !ghost && <g key={denied.n} className="denied" transform={`translate(${posOf(denied.id).x} ${posOf(denied.id).y})`}>
+          <circle r="17" fill="#B42318" stroke="#fff" strokeWidth="3" /><path d="M-7 -7L7 7M7 -7L-7 7" stroke="#fff" strokeWidth="4.500" strokeLinecap="round" /></g>}
         {ghost && <g opacity=".9">{piece(ghost)}</g>}
       </g>
     </svg>

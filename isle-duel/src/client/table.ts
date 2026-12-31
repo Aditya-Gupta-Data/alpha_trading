@@ -25,8 +25,9 @@ export class Emitter<T> {
 export interface Toast { id: number; text: string }
 export const toasts = new Emitter<Toast[]>([]);
 let toastId = 0;
-export function toast(text: string) {
+/** `alone` replaces what is showing, for answers to a tap. */
+export function toast(text: string, alone = false) {
   const id = ++toastId;
-  toasts.set([...toasts.get().filter((t) => t.text !== text), { id, text }].slice(-3));
+  toasts.set([...(alone ? [] : toasts.get().filter((t) => t.text !== text)), { id, text }].slice(-3));
   setTimeout(() => toasts.set(toasts.get().filter((t) => t.id !== id)), 4500);
 }

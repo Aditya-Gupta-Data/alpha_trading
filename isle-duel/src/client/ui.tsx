@@ -101,7 +101,13 @@ export function Rules() {
       <li>Road: wood, brick</li><li>Settlement: wood, brick, sheep, wheat</li>
       <li>City, replacing a settlement: 2 wheat, 3 ore</li><li>Development card: sheep, wheat, ore</li>
     </ul>
-    <p className="mt-1">Settlements join your roads and need at least two edges between them and any other building.</p>
+    <H>Where you can build</H>
+    <ul className="list-disc pl-5">
+      <li>A road needs an empty edge touching your own road or building. Your opponent's roads do not stop you: where both roads meet, whoever builds first gets the next edge.</li>
+      <li>A road cannot pass through a corner where someone else has a settlement or city.</li>
+      <li>A settlement needs a corner your road reaches, at least 2 edges from every other building. Neutral buildings count too.</li>
+      <li>Tap a closed spot while building and the game says why.</li>
+    </ul>
     <H>Points</H>
     <p>Settlement 1, city 2, point card 1. Longest Road (at least 5 in a row) and Largest Army (at least 3 Knights played) are worth 2 each. Another building in the middle of a road breaks it.</p>
     <H>Rolling a 7</H>

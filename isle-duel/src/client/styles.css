@@ -56,4 +56,17 @@
 @keyframes fall { 0% { transform: none; opacity: 1; } 85% { opacity: 1; } 100% { transform: translate(28px, 105vh) rotate(620deg); opacity: 0; } }
 .greeting { animation: greet .5s ease-out; }
 @keyframes greet { 0% { transform: scale(.8); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .halo, .fresh, .confetti, .greeting { animation: none; } }
+/* The opponent's latest move: a ring on the map and a line across the top. */
+.ring { animation: ring 1.1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes ring { 50% { transform: scale(1.18); } }
+.news { animation: news .35s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes news { 0% { transform: translateY(-18px) scale(.9); opacity: 0; } }
+/* Resource tokens lift off the tiles that paid. */
+.rise { opacity: 0; animation: rise 2.2s ease-out .5s; }
+@keyframes rise { 0% { transform: translateY(26px) scale(.4); opacity: 0; } 20%, 65% { transform: none; opacity: 1; } 100% { transform: translateY(-34px); opacity: 0; } }
+.throw { animation: throw 1.7s cubic-bezier(.2, .8, .3, 1) both; }
+.throw-1 { animation-name: throw-b; }
+@keyframes throw { 0% { transform: translate(-190px, 150px) rotate(-560deg) scale(.5); opacity: 0; } 15% { opacity: 1; } 45%, 80% { transform: rotate(-9deg); opacity: 1; } 100% { transform: rotate(-9deg) scale(.7); opacity: 0; } }
+@keyframes throw-b { 0% { transform: translate(-240px, 90px) rotate(-740deg) scale(.5); opacity: 0; } 15% { opacity: 1; } 50%, 80% { transform: translateY(8px) rotate(12deg); opacity: 1; } 100% { transform: translateY(8px) rotate(12deg) scale(.7); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .halo, .fresh, .confetti, .greeting, .ring, .news { animation: none; } .throw, .rise { animation-name: still; } }
+@keyframes still { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }

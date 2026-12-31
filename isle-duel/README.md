@@ -71,7 +71,7 @@ Rooms unused for 14 days are deleted.
 | `src/shared/view.ts` | The only way match state leaves the server; hides hands, deck and seed. |
 | `src/shared/protocol.ts` | Wire events and input validation. |
 | `src/server/` | Rooms, seats, timers, SQLite snapshots and action log, Socket.IO. |
-| `src/client/` | React interface; `Board.tsx` is the SVG map, `advice.ts` the next-move hints, `newyear.tsx` the names on the front page and the New Year countdown. |
+| `src/client/` | React interface; `Board.tsx` is the interactive map, `scenery.tsx` its artwork, `advice.ts` the next-move hints, `newyear.tsx` the names on the front page and the New Year countdown. |
 
 ```bash
 npm run dev                  # live-reloading client on :5173, server on :8787

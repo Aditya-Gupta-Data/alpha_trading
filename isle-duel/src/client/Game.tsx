@@ -133,7 +133,7 @@ export function Game({ t, quit }: { t: Table; quit(): void }) {
         ? <div className="flex h-[94px] shrink-0 gap-1.5">
           <button className="btn btn-main flex-1 text-xl" disabled={t.busy} onClick={() => t.act({ type: 'ROLL_DICE' })}>Roll dice</button>
           <button className="btn" onClick={() => setPanel('cards')}>Cards ({me.devCardCount})</button></div>
-        : <div className="grid h-[94px] shrink-0 grid-cols-4 grid-rows-2 gap-1.5">
+        : <div className="tight grid h-[94px] shrink-0 grid-cols-4 grid-rows-2 gap-1.5">
           {buildButton('ROAD', 'Road', me.roadsLeft, () => legalRoads(g, you))}
           {buildButton('SETTLEMENT', 'Settle', me.settlementsLeft, () => legalSettlements(g, you))}
           {buildButton('CITY', 'City', me.citiesLeft, () => legalCities(g, you))}

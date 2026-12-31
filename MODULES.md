@@ -488,6 +488,12 @@ covers all five signal/research modules.
 |---|---|
 | `next_gen_engine/` | Stage 4/5 institutional-maturity build (2026-07-17 Build Day), **local staging only — nothing here is imported by `src/`, scheduled, or deployed.** 6 modules across 4 blueprint phases (risk: GOLDBEES flywheel / ATR trailing stops — the daily circuit breaker MERGED OUT 2026-07-19 into `src/portfolio_manager.py`'s halt list, staging file deleted per the anti-orphan rule; execution: limit-chase + protective-leg sequencing; wisdom: text→backtestable-JSON via `text_intelligence`; scaling: redis EDA + Dhan WebSocket drafts, both with OPTIONAL deps kept out of `requirements.txt`). Each module's header + `next_gen_engine/README.md` name the CANONICAL `src/` merge target (anti-orphan rule). Tests: `tests/test_next_gen_engine.py` (25 hermetic). Move logic INTO the named target at deploy; never let this become a second implementation. |
 
+## Isle Duel (separate project, 12-31; NOT part of the trading system)
+
+| Path | What it is |
+|---|---|
+| `isle-duel/` | A two-player browser strategy game (Node/TypeScript). Imports nothing from `src/`, is imported by nothing, and is on no trading cron or service. Its own map, tests and Mini PC installer are in `isle-duel/README.md`; the root `pytest` run does not cover it (`npm test` inside the folder does). |
+
 ## Documentation suite (this file's siblings)
 
 | File | Purpose |

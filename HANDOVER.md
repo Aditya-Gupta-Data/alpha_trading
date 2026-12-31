@@ -43,6 +43,14 @@ the agent's job under the Session Wrap rule above.
 > section contradicts a newer one, **the newer one wins.** For the narrative
 > arc, see `PROJECT_TIMELINE.md`; for the reasoning, `DECISIONS.md`.
 
+## 2026-12-31 (Thu) — Isle Duel, a separate browser game, built in `isle-duel/` on branch `claude/busy-newton-hfcluy`; NOT merged, NOT deployed; trading system unchanged
+
+- **What it is:** a two-player hex strategy game from the owner's PRD (online by link, against the computer, or two on one device). Node/TypeScript, self-contained: it imports nothing from `src/`, nothing imports it, and it is on no cron, service or execution path. No trading file changed.
+- **Where it should run (owner, 12-31):** the Mini PC, reached through Tailscale. `isle-duel/deploy/install.sh` installs one systemd service (`isle-duel`, 127.0.0.1:8787, own user, home folders hidden, no outbound network, 400 MB / half a core). Never run on the Mini PC yet; the installer is checked only for syntax, and the service file with `systemd-analyze verify`.
+- **Tested here:** see `isle-duel/README.md` for commands. 1,000 bot matches without a deadlock; unit and socket tests; two real Chromium windows playing a match by clicks, with a refresh, a network drop and a server restart in the middle. NOT tested: real phones, Safari, two separate real networks.
+- **Do first:** run the installer on the Mini PC from a separate clone (`~/isle-duel-src`, not the trading checkout), then the owner picks private (`tailscale serve`) or public (`tailscale funnel`). Unknown: whether the user the owner once made for "Hega" is a Linux login or a Tailscale account. Nothing in this repo mentions it.
+- **Trading state:** not checked this session. The 12-26 block below still stands, including its "do first".
+
 ## 2026-12-26 (Sat) — DEPLOYED #193: auto-approve no longer pauses when the owner is away (VM on `e08e72b`)
 
 - **Live (verified 15:35 IST, market closed):** VM on `e08e72b`; `alpha-trading`, `alpha-discord-bot`, `cloudflared-tunnel` active; health ok; 120 scoped tests passed there (3,628 full on the Mac). `PAPER_AUTO_APPROVE` reads on. No halt is latched on any paper account.

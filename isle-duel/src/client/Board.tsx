@@ -12,17 +12,17 @@ const hexPoints = (c: Point, r = 60) =>
 
 // ------------------------------------------------------------ pieces
 
-function Road({ a, b, owner }: { a: Point; b: Point; owner: Owner }) {
+function Road({ a, b, owner, fresh }: { a: Point; b: Point; owner: Owner; fresh?: boolean }) {
   // Stop short of the corners, so buildings and junctions stay readable.
   const [dx, dy] = [(b.x - a.x) * 0.17, (b.y - a.y) * 0.17];
   const p = { x1: a.x + dx, y1: a.y + dy, x2: b.x - dx, y2: b.y - dy, strokeLinecap: 'round' as const };
-  return <g className="fresh"><line {...p} stroke={INK} strokeWidth="17" /><line {...p} stroke="#fff" strokeWidth="14" />
+  return <g className={fresh ? 'fresh' : undefined}><line {...p} stroke={INK} strokeWidth="17" /><line {...p} stroke="#fff" strokeWidth="14" />
     <line {...p} stroke={OWNER_COLOR[owner]} strokeWidth="10" /></g>;
 }
-function Building({ at, type, owner }: { at: Point; type: 'SETTLEMENT' | 'CITY'; owner: Owner }) {
+function Building({ at, type, owner, fresh }: { at: Point; type: 'SETTLEMENT' | 'CITY'; owner: Owner; fresh?: boolean }) {
   const d = type === 'CITY' ? 'M-20 17V-6l10-10L0-6v-1h20v24z' : 'M-13 14V-3L0-16 13-3v17z';
   return <g transform={`translate(${at.x} ${at.y})`} strokeLinejoin="round">
-    <g className="fresh"><path d={d} fill="none" stroke={INK} strokeWidth="9" /><path d={d} fill={OWNER_COLOR[owner]} stroke="#fff" strokeWidth="4.5" />
+    <g className={fresh ? 'fresh' : undefined}><path d={d} fill="none" stroke={INK} strokeWidth="9" /><path d={d} fill={OWNER_COLOR[owner]} stroke="#fff" strokeWidth="4.5" />
     {type === 'CITY' && <path d="M-14 5h8M5 3h9M5 10h9" stroke={owner === 'NB' ? INK : '#fff'} strokeWidth="2.5" />}</g>
   </g>;
 }
@@ -89,6 +89,8 @@ export function Board({ game, targets, selected, onSelect, onConfirm, busy, chil
     return { x: x0, y: y0, w: x1 - x0, h: y1 - y0, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
   }, [geo]);
 
+  // Pieces already standing when the map opens should not make an entrance.
+  const initial = useRef(new Set([...Object.keys(game.roads), ...Object.entries(game.buildings).map(([id, b]) => `${id}${b.type}`)]));
   const wrap = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const world = useRef<SVGGElement>(null);
@@ -222,6 +224,12 @@ export function Board({ game, targets, selected, onSelect, onConfirm, busy, chil
   const rolled = game.lastRoll?.turn === game.turnNumber ? game.lastRoll.sum : null;
   const producing = game.board.hexes.filter((h) => h.roll === rolled && h.roll !== null && h.id !== game.robber);
 
+  const describe = (id: string) => {
+    const spot = geo.vertices[id] ?? geo.edges[id];
+    const near = (spot ? spot.hexIds : [id]).map((h) => game.board.hexes.find((x) => x.id === h)!);
+    return `${{ vertex: 'Corner', edge: 'Edge', hex: 'Hex' }[targets!.kind]}: ${near.map((h) => (h.roll ? `${h.resource} ${h.roll}` : 'desert')).join(', ')}`;
+  };
+
   const ghost = selected && targets?.ids.includes(selected) ? selected : null;
   const piece = (id: string) => {
     if (!targets) return null;
@@ -241,15 +249,15 @@ export function Board({ game, targets, selected, onSelect, onConfirm, busy, chil
         {producing.map((h) => <polygon key={`${h.id}:${game.turnNumber}`} className="paid" points={hexPoints(geo.hexes[h.id].center, 54)} fill="none" stroke="#fff" strokeWidth="7" strokeLinejoin="round" />)}
         {Object.entries(game.roads).map(([id, owner]) => {
           const [a, b] = geo.edges[id].vertexIds.map((v) => geo.vertices[v].pos);
-          return <Road key={id} a={a} b={b} owner={owner} />;
+          return <Road key={id} a={a} b={b} owner={owner} fresh={!initial.current.has(id)} />;
         })}
         {!(ghost && targets?.piece === 'ROBBER') && <Robber at={geo.hexes[game.robber].center} />}
-        {Object.entries(game.buildings).map(([id, b]) => <Building key={`${id}${b.type}`} at={geo.vertices[id].pos} type={b.type} owner={b.owner} />)}
+        {Object.entries(game.buildings).map(([id, b]) => <Building key={`${id}${b.type}`} at={geo.vertices[id].pos} type={b.type} owner={b.owner} fresh={!initial.current.has(`${id}${b.type}`)} />)}
         {targets && targets.ids.map((id) => {
           const p = posOf(id);
           const [a, b] = targets.kind === 'edge' ? geo.edges[id].vertexIds.map((v) => geo.vertices[v].pos) : [p, p];
           const line = { x1: a.x * 0.78 + b.x * 0.22, y1: a.y * 0.78 + b.y * 0.22, x2: a.x * 0.22 + b.x * 0.78, y2: a.y * 0.22 + b.y * 0.78, strokeLinecap: 'round' as const };
-          return <g key={id} className="target" data-target={id} role="button" tabIndex={0} aria-label={targets.label} opacity={id === ghost ? 0 : 1}
+          return <g key={id} className="target" data-target={id} role="button" tabIndex={0} aria-label={describe(id)} opacity={id === ghost ? 0 : 1}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(id); } }}>
             {targets.kind === 'vertex' && <><circle className="halo" cx={p.x} cy={p.y} r="13" fill="#fff" fillOpacity=".85" stroke={INK} strokeWidth="3" />
               <circle cx={p.x} cy={p.y} r={24 / pxPerUnit} fill="transparent" /></>}

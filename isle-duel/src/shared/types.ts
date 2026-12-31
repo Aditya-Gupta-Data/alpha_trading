@@ -18,6 +18,8 @@ export interface Settings {
   targetVp: 10 | 12;
   /** Seconds per turn; 0 = casual, no timer. */
   turnTimer: 0 | 90 | 120;
+  /** Old rule with two extra blocking colours. New matches never use it; matches saved with it still finish. */
+  neutrals?: boolean;
 }
 export const DEFAULT_SETTINGS: Settings = {
   mode: 'STANDARD', dice: 'CLASSIC', friendlyRobber: false, targetVp: 10, turnTimer: 0,

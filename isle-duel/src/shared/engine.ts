@@ -65,7 +65,7 @@ export function createGame(settings: Settings, seed: string, firstSeat: Seat = 0
     settings, board, buildings: {}, roads: {},
     robber: board.hexes.find((h) => h.resource === 'desert')!.id,
     phase: 'SETUP_DRAFT', turn: firstSeat, turnNumber: 0, firstSeat,
-    setupSteps: setupOrder(firstSeat, settings.mode === 'STANDARD'), setupIndex: 0, lastSetupVertex: null,
+    setupSteps: setupOrder(firstSeat, !!settings.neutrals), setupIndex: 0, lastSetupVertex: null,
     pendingDiscards: [], turnDevCardPlayed: false, tokenSpentThisTurn: false, freeRoads: 0,
     neutralNeed: null, offer: null, longestRoad: null, largestArmy: null,
     lastRoll: null, diceCounts: Array(13).fill(0), winner: null, winReason: null,
@@ -167,9 +167,9 @@ function placeRoad(s: MasterGameState, edgeId: string, owner: Owner) {
 
 // ---------------------------------------------------------------- phase flow
 
-/** After an owned road or settlement on the standard map, a neutral piece must follow. */
+/** In a match that began with neutral pieces, one must follow every owned road or settlement. */
 function requireNeutral(s: MasterGameState, kind: 'ROAD' | 'SETTLEMENT') {
-  if (s.settings.mode !== 'STANDARD') return;
+  if (!s.setupSteps.some((x) => typeof x.owner === 'string')) return;
   // No room for a neutral settlement: a neutral road stands in. No room at all: skip.
   const actual = anyNeutralTarget(s, kind) ? kind : anyNeutralTarget(s, 'ROAD') ? 'ROAD' : null;
   if (!actual) return;

@@ -101,8 +101,8 @@ npm run replay -- ROOMCODE 1 /path/to/isle-duel.sqlite   # reproduce a recorded 
 
 - Setup settlements on the coast or by the desert earn trade tokens too.
 - In a forced swap the random cards are drawn before yours are handed over.
-- If no neutral settlement fits, a neutral road is placed; if neither fits, the step is skipped.
-- Neutral roads never compete for Longest Road, but neutral buildings do break roads.
+- **No neutral factions (owner, 12-31).** The PRD's 19-hex map had two extra colours blocking the board. New matches
+  have only the two players; a match saved under the old rule still finishes under it.
 - Trading in a Knight does not use up the turn's one card play.
-- A turn that times out resolves discards, robber and neutral pieces at random, then passes.
+- A turn that times out resolves discards and the robber at random, then passes.
 - The bank is unlimited (the PRD's option B).

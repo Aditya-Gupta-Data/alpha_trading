@@ -75,8 +75,8 @@ export function SettingsForm({ value, onChange, disabled, noTimer }: { value: Se
   const set = (p: Partial<Settings>) => onChange({ ...value, ...p });
   return <div className="space-y-3">
     <Choice label="Island" disabled={disabled} value={value.mode} onChange={(mode) => set({ mode })} options={[
-      ['STANDARD', '19 hexes', 'Each road or settlement you build also places a piece for a neutral faction, so the island fills up.'],
-      ['COMPACT', '12 hexes', 'A small island with no neutral factions. You meet within a few turns.']]} />
+      ['STANDARD', '19 hexes', 'The full island, just the two of you.'],
+      ['COMPACT', '12 hexes', 'A small island. You meet within a few turns.']]} />
     <Choice label="Dice" disabled={disabled} value={value.dice} onChange={(dice) => set({ dice })} options={[
       ['CLASSIC', 'Classic', 'Two fair dice. Streaks happen.'],
       ['BALANCED', 'Balanced', 'Rolls come from a shuffled deck with the exact spread of two dice, so dry spells are short.']]} />
@@ -105,7 +105,7 @@ export function Rules() {
     <ul className="list-disc pl-5">
       <li>A road needs an empty edge touching your own road or building. Your opponent's roads do not stop you: where both roads meet, whoever builds first gets the next edge.</li>
       <li>A road cannot pass through a corner where someone else has a settlement or city.</li>
-      <li>A settlement needs a corner your road reaches, at least 2 edges from every other building. Neutral buildings count too.</li>
+      <li>A settlement needs a corner your road reaches, at least 2 edges from every other building.</li>
       <li>Tap a closed spot while building and the game says why.</li>
     </ul>
     <H>Points</H>
@@ -114,8 +114,6 @@ export function Rules() {
     <p>Anyone holding more than 7 cards discards half, rounded down. The roller then moves the robber, which stops that hex from paying, and steals a card if the opponent has a building there.</p>
     <H>Trade tokens</H>
     <p>You start with 5. A settlement on the coast earns one, and so does one beside the desert. Trading in a Knight card earns one too. Spend at most one per turn, to swap 2 of your cards for 2 random cards from your opponent, or to send the robber back to the desert.</p>
-    <H>Neutral factions (19-hex island)</H>
-    <p>After each road or settlement you build, place a matching piece for one of the two neutral factions. They score nothing and only get in the way. If no neutral settlement fits, place a neutral road instead.</p>
     <H>Development cards</H>
     <p>Play at most one per turn, never on the turn you bought it. Only a Knight may be played before rolling. Point cards count by themselves and stay hidden until they win you the game.</p>
   </div>;

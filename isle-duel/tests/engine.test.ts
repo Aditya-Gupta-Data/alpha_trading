@@ -69,8 +69,15 @@ describe('setup', () => {
     expect(order).toEqual([1, 1, 0, 0, 0, 0, 1, 1]);
     expect(s.turn).toBe(1);
   });
-  it('adds two settlements for each neutral faction on the standard map', () => {
-    const s = ready({ mode: 'STANDARD' });
+  it('has only the two players on the board, on either island, to the end', () => {
+    for (const mode of ['STANDARD', 'COMPACT'] as const) {
+      const { state, phases } = runMatch(settings({ mode }), seedOf(`two-${mode}`));
+      expect(new Set([...Object.values(state.roads), ...Object.values(state.buildings).map((b) => b.owner)])).toEqual(new Set([0, 1]));
+      expect([...phases]).not.toContain('NEUTRAL_PLACEMENT');
+    }
+  });
+  it('adds two settlements for each neutral faction in a match saved with the old rule', () => {
+    const s = ready({ mode: 'STANDARD', neutrals: true });
     for (const o of [0, 1, 'NA', 'NB']) {
       expect(Object.values(s.buildings).filter((b) => b.owner === o)).toHaveLength(2);
       expect(Object.values(s.roads).filter((x) => x === o)).toHaveLength(2);
@@ -203,9 +210,9 @@ describe('development cards', () => {
   });
 });
 
-describe('neutral factions', () => {
+describe('neutral factions, in matches saved with the old rule', () => {
   it('every owned road is answered by a neutral road, including free ones', () => {
-    let s = ready({ mode: 'STANDARD' });
+    let s = ready({ mode: 'STANDARD', neutrals: true });
     s.phase = 'MAIN_TURN'; s.turnNumber = 5; s.turn = 0;
     s.players[0].devCards = [{ type: 'ROAD_BUILDING', boughtOnTurn: 1 }];
     s = reduce(s, 0, { type: 'PLAY_DEV_CARD', card: 'ROAD_BUILDING' });
@@ -218,7 +225,7 @@ describe('neutral factions', () => {
     }
   });
   it('a settlement with no neutral room becomes a neutral road', () => {
-    const s = ready({ mode: 'STANDARD' });
+    const s = ready({ mode: 'STANDARD', neutrals: true });
     s.phase = 'MAIN_TURN'; s.turn = 0;
     s.players[0].resources = hand({ wood: 5, brick: 5, sheep: 5, wheat: 5 });
     const g = ring(s).g;

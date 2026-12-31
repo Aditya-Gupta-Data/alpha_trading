@@ -77,9 +77,9 @@ const Terrain = memo(function Terrain({ board }: { board: BoardData }) {
 const TAP_SLOP = 9;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
-export function Board({ game, targets, selected, onSelect, onConfirm, busy, children }: {
+export function Board({ game, targets, selected, onSelect, onConfirm, busy, hint, children }: {
   game: GameView; targets: Targets | null; selected: string | null;
-  onSelect(id: string | null): void; onConfirm(id: string): void; busy: boolean; children?: ReactNode;
+  onSelect(id: string | null): void; onConfirm(id: string): void; busy: boolean; hint?: string | null; children?: ReactNode;
 }) {
   const geo = geometry(game.board.mode);
   const box = useMemo(() => {
@@ -259,18 +259,18 @@ export function Board({ game, targets, selected, onSelect, onConfirm, busy, chil
           const line = { x1: a.x * 0.78 + b.x * 0.22, y1: a.y * 0.78 + b.y * 0.22, x2: a.x * 0.22 + b.x * 0.78, y2: a.y * 0.22 + b.y * 0.78, strokeLinecap: 'round' as const };
           return <g key={id} className="target" data-target={id} role="button" tabIndex={0} aria-label={describe(id)} opacity={id === ghost ? 0 : 1}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(id); } }}>
-            {targets.kind === 'vertex' && <><circle className="halo" cx={p.x} cy={p.y} r="13" fill="#fff" fillOpacity=".85" stroke={INK} strokeWidth="3" />
+            {targets.kind === 'vertex' && <><circle className="halo" cx={p.x} cy={p.y} r={id === hint ? 21 : 13} fill={id === hint ? '#FFC629' : '#fff'} fillOpacity={id === hint ? 1 : 0.85} stroke={INK} strokeWidth="3" />
               <circle cx={p.x} cy={p.y} r={24 / pxPerUnit} fill="transparent" /></>}
-            {targets.kind === 'edge' && <><line {...line} stroke={INK} strokeWidth="13" /><line className="halo" {...line} stroke="#fff" strokeWidth="8" />
+            {targets.kind === 'edge' && <><line {...line} stroke={INK} strokeWidth={id === hint ? 21 : 13} /><line className="halo" {...line} stroke={id === hint ? '#FFC629' : '#fff'} strokeWidth={id === hint ? 15 : 8} />
               <line {...line} stroke="transparent" strokeWidth={20 / pxPerUnit} /></>}
-            {targets.kind === 'hex' && <polygon className="halo" points={hexPoints(p, 50)} fill="transparent" stroke="#fff" strokeWidth="5" />}
+            {targets.kind === 'hex' && <polygon className="halo" points={hexPoints(p, 50)} fill="transparent" stroke={id === hint ? '#FFC629' : '#fff'} strokeWidth={id === hint ? 11 : 4} />}
           </g>;
         })}
         {ghost && <g opacity=".9">{piece(ghost)}</g>}
       </g>
     </svg>
     {ghost && targets && <div ref={pop} className="card absolute z-10 flex gap-1.5 p-1.5" role="dialog" aria-label="Confirm placement">
-      <button className="btn btn-main whitespace-nowrap" disabled={busy} onClick={() => onConfirm(ghost)}>{targets.label}</button>
+      <button className="btn btn-on whitespace-nowrap px-4 text-base" disabled={busy} onClick={() => onConfirm(ghost)}>{targets.label}</button>
       <button className="btn px-3.5" aria-label="Cancel" onClick={() => onSelect(null)}>✕</button>
     </div>}
     <div className="absolute bottom-2 right-2 flex flex-col gap-1">

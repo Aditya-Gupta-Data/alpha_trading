@@ -10,21 +10,23 @@
 }
 
 @layer components {
-  .btn { @apply inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-md border border-ink/25 bg-white px-3 text-[15px] font-semibold text-ink transition-colors hover:bg-sand disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white; }
+  .btn { @apply inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-md border border-ink/25 bg-white px-3 text-[15px] font-semibold text-ink transition-colors hover:bg-sand disabled:cursor-not-allowed disabled:border-ink/10 disabled:opacity-45 disabled:hover:bg-white; }
   .btn-main { @apply border-ink bg-ink text-paper hover:bg-deep disabled:hover:bg-ink; }
   .btn-on { @apply border-ink bg-[#F2C14E] hover:bg-[#F2C14E]; }
   .card { @apply rounded-lg bg-paper text-ink shadow-lg shadow-black/20; }
+  /* The one button to press now. Nothing else on the table looks like it. */
+  .btn-next { @apply inline-flex min-h-[52px] max-w-[46%] shrink-0 items-center justify-center rounded-lg bg-ink px-4 text-center text-[17px] font-bold leading-tight text-white shadow-md shadow-black/40 ring-2 ring-white transition-transform hover:bg-black active:scale-95 disabled:opacity-50 min-[960px]:min-h-[58px] min-[960px]:px-8 min-[960px]:text-xl; }
   .field { @apply min-h-[44px] w-full rounded-md border border-ink/30 bg-white px-3 text-base text-ink; }
 }
 
 /* Phone: players, board, controls stacked. Wide screens: board beside a control column. */
-.table-grid { height: 100vh; height: 100dvh; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); grid-template-areas: 'players' 'board' 'dock'; }
+.table-grid { height: 100vh; height: 100dvh; display: grid; grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr); grid-template-areas: 'players' 'board' 'next' 'dock'; }
 @media (min-width: 960px) {
-  .table-grid { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 380px; grid-template-areas: 'board players' 'board dock'; }
+  .table-grid { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) 380px; grid-template-areas: 'board players' 'board dock' 'next dock'; }
 }
 /* A phone on its side has no height to spare either. */
 @media (max-width: 959px) and (max-height: 520px) {
-  .table-grid { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 330px; grid-template-areas: 'board players' 'board dock'; }
+  .table-grid { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) 330px; grid-template-areas: 'board players' 'board dock' 'next dock'; }
 }
 
 .board { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }

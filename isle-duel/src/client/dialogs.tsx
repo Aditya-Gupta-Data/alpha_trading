@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { covers, describeHand, desertId, handSize, playableCard, tradeRatios } from '../shared/rules';
-import { RESOURCES, type DevCardType, type GameView, type Hand, type Resource, type Seat, type TradeOffer } from '../shared/types';
+import { RESOURCES, type Action, type DevCardType, type GameView, type Hand, type Resource, type Seat, type TradeOffer } from '../shared/types';
 import { CardIcon } from './icons';
 import type { Table } from './table';
 import { CardPicker, Dialog, ResourceButtons } from './ui';
@@ -55,24 +55,26 @@ function OfferForm({ g, submit, busy, onSend, start }: {
   </>;
 }
 
-export function TradeDialog({ t, g, close }: Props) {
-  const [tab, setTab] = useState<'bank' | 'player' | 'token'>('bank');
+/** `start` opens the right tab with a suggested trade already filled in, ready to check and send. */
+export function TradeDialog({ t, g, close, start }: Props & { start: Action | null }) {
+  const [tab, setTab] = useState<'bank' | 'player' | 'token'>(start?.type === 'PROPOSE_TRADE' ? 'player' : start?.type === 'SPEND_TRADE_TOKEN' ? 'token' : 'bank');
   return <Dialog title="Trade" onClose={close}>
     <div className="mb-3 flex gap-1.5" role="tablist">
       {([['bank', 'Bank'], ['player', 'Opponent'], ['token', 'Token']] as const).map(([k, label]) =>
         <button key={k} role="tab" aria-selected={tab === k} className={`btn flex-1 ${tab === k ? 'btn-on' : ''}`} onClick={() => setTab(k)}>{label}</button>)}
     </div>
-    {tab === 'bank' && <BankTab {...{ t, g, close }} />}
-    {tab === 'player' && <OfferForm g={g} busy={t.busy} submit="Send offer" onSend={(give, want) => { t.act({ type: 'PROPOSE_TRADE', give, want }); close(); }} />}
-    {tab === 'token' && <TokenTab {...{ t, g, close }} />}
+    {tab === 'bank' && <BankTab {...{ t, g, close, start }} />}
+    {tab === 'player' && <OfferForm g={g} busy={t.busy} start={start?.type === 'PROPOSE_TRADE' ? start : undefined} submit="Send offer" onSend={(give, want) => { t.act({ type: 'PROPOSE_TRADE', give, want }); close(); }} />}
+    {tab === 'token' && <TokenTab {...{ t, g, close, start }} />}
   </Dialog>;
 }
 
-function BankTab({ t, g }: Props) {
+function BankTab({ t, g, close, start }: Props & { start: Action | null }) {
+  const tip = start?.type === 'BANK_TRADE' ? start : null;
   const mine = g.players[g.you].resources!;
   const ratio = tradeRatios(g, g.you);
-  const [give, setGive] = useState<Resource | null>(null);
-  const [want, setWant] = useState<Resource | null>(null);
+  const [give, setGive] = useState<Resource | null>(tip?.give ?? null);
+  const [want, setWant] = useState<Resource | null>(tip?.want ?? null);
   const [n, setN] = useState(1);
   const most = give ? Math.floor(mine[give] / ratio[give]) : 0;
   const count = Math.min(n, Math.max(1, most));
@@ -88,15 +90,15 @@ function BankTab({ t, g }: Props) {
       <span className="tabular-nums">Trade {count} of {most} times</span>
       <button className="btn w-11" disabled={count >= most} aria-label="More" onClick={() => setN(count + 1)}>+</button></div>}
     <button className="btn btn-main mt-3 w-full" disabled={t.busy || !give || !want || !most}
-      onClick={() => { t.act({ type: 'BANK_TRADE', give: give!, want: want!, count }); setN(1); }}>
+      onClick={() => { t.act({ type: 'BANK_TRADE', give: give!, want: want!, count }); if (tip) close(); setN(1); }}>
       {give && want ? `Trade ${ratio[give] * count} ${give} for ${count} ${want}` : RESOURCES.some((r) => mine[r] >= ratio[r]) ? 'Choose both sides' : 'Not enough of any one resource'}</button>
   </>;
 }
 
-function TokenTab({ t, g, close }: Props) {
+function TokenTab({ t, g, close, start }: Props & { start: Action | null }) {
   const me = g.players[g.you];
   const n = Math.min(2, foe(g).resourceCount);
-  const [v, set] = useState<Partial<Hand>>({});
+  const [v, set] = useState<Partial<Hand>>(start?.type === 'SPEND_TRADE_TOKEN' && start.use === 'BARTER' ? start.cards : {});
   const blocked = !me.tokens ? 'You have no trade tokens.' : g.tokenSpentThisTurn ? 'You already spent a token this turn.' : null;
   const home = g.robber === desertId(g);
   return <>

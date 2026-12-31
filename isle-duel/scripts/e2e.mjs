@@ -36,7 +36,7 @@ try {
     p.on('console', (m) => { if (m.type() === 'error' && !/WebSocket|ERR_|Failed to load/.test(m.text())) errors.push(`${n}: ${m.text()}`); });
   }
   const shot = async (p, name) => { if (shots) await p.screenshot({ path: join(shots, `${name}.png`) }); };
-  const prompt = (p) => p.getByTestId('prompt').textContent({ timeout: 2000 }).catch(() => '');
+  const prompt = (p) => p.getByTestId('next').evaluate((e) => `${e.dataset.step}|${e.querySelector('[data-testid=prompt]').textContent}`, null, { timeout: 2000 }).catch(() => '');
 
   const t0 = Date.now();
   await a.goto(URL); await shot(a, '01-home');
@@ -109,13 +109,13 @@ try {
       if (await over()) break;
       const text = await prompt(p);
       try {
-        if (/Choose cards to discard/.test(text)) { await shot(p, (await mark(p, 'discard')) ?? 'zz'); await plus(p, p.getByRole('dialog')); acted = true; }
-        else if (/Answer the trade/.test(text)) { await shot(p, (await mark(p, 'offer')) ?? 'zz'); const acc = p.getByRole('button', { name: 'Accept' }); if (await acc.isEnabled()) await acc.click(); else await press(p, 'Decline'); acted = true; }
+        if (/^discard/.test(text)) { await shot(p, (await mark(p, 'discard')) ?? 'zz'); await plus(p, p.getByRole('dialog')); acted = true; }
+        else if (/^offer/.test(text)) { await shot(p, (await mark(p, 'offer')) ?? 'zz'); const acc = p.getByRole('button', { name: 'Accept' }); if (await acc.isEnabled()) await acc.click(); else await press(p, 'Decline'); acted = true; }
         else if (await p.locator('.target').count()) { const k = text.replace(/\W+/g, '-').slice(0, 24); await place(p, await mark(p, k), steps % 2 === 0); acted = true; }
-        else if (/Roll the dice/.test(text)) { await press(p, 'Roll dice'); acted = true; }
+        else if (/^roll/.test(text)) { await press(p, 'Roll dice'); acted = true; }
         else if (await p.getByRole('dialog', { name: 'Take any 2 cards' }).count()) { await plus(p, p.getByRole('dialog')); acted = true; }
         else if (await p.getByRole('dialog', { name: 'Name a resource' }).count()) { await p.getByRole('dialog').getByRole('button', { name: 'Wheat' }).click(); await p.getByRole('dialog').locator('.btn-main').click(); acted = true; }
-        else if (/Build, trade/.test(text)) {
+        else if (/^main/.test(text)) {
           acted = true;
           if (!traded && steps > 30) {
             await press(p, 'Trade'); await p.getByRole('tab', { name: 'Opponent' }).click();
@@ -193,7 +193,7 @@ try {
   await solo.goto(URL); await solo.getByRole('button', { name: 'Play the computer' }).tap();
   await solo.getByRole('button', { name: 'Hard' }).tap(); await solo.getByText('Plans ahead').waitFor(); await shot(solo, '08-solo-lobby');
   await solo.getByRole('button', { name: 'Start match' }).tap(); await solo.getByTestId('prompt').waitFor();
-  for (let n = 0; n < 200 && !/Roll the dice/.test(await prompt(solo)); n++) {
+  for (let n = 0; n < 200 && !/^roll/.test(await prompt(solo)); n++) {
     if (await solo.locator('.target').count()) {
       const q = await solo.locator('.target').first().boundingBox();
       await solo.touchscreen.tap(q.x + q.width / 2, q.y + q.height / 2);
@@ -201,7 +201,7 @@ try {
     }
     await solo.waitForTimeout(100);
   }
-  ok(/Roll the dice/.test(await prompt(solo)), 'the computer drafts and hands over the turn');
+  ok(/^roll/.test(await prompt(solo)), 'the computer drafts and hands over the turn');
   await shot(solo, '09-solo');
   ok(!errors.length, `no page errors ${errors.slice(0, 3).join(' | ')}`);
 } finally {

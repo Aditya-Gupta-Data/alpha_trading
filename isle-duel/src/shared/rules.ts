@@ -27,6 +27,13 @@ export const covers = (have: Partial<Hand>, need: Partial<Hand>) =>
   RESOURCES.every((r) => (have[r] ?? 0) >= (need[r] ?? 0));
 export const other = (s: Seat): Seat => (s === 0 ? 1 : 0);
 
+/** Does the match wait for this player right now? */
+export function isAwaited(s: PublicState, seat: Seat): boolean {
+  if (s.phase === 'GAME_OVER') return false;
+  if (s.phase === 'DISCARD_PENDING') return s.pendingDiscards.includes(seat);
+  return s.offer ? s.offer.to === seat : s.turn === seat;
+}
+
 export function desertId(s: PublicState): string {
   return s.board.hexes.find((h) => h.resource === 'desert')!.id;
 }

@@ -5,7 +5,7 @@ import sirv from 'sirv';
 import { Server, type Socket } from 'socket.io';
 import {
   CODE_ALPHABET, CODE_RE, GRACE_SECONDS, INTENTS, ROOM_COMMANDS, TOKEN_RE,
-  parseIntent, parseName, parseSettings, type JoinReply, type RoomCommand, type ServerEvents,
+  parseIntent, parseLevel, parseName, parseSettings, type JoinReply, type RoomCommand, type ServerEvents,
 } from '../shared/protocol';
 import { RuleError, type Seat } from '../shared/types';
 import { other } from '../shared/rules';
@@ -192,7 +192,8 @@ export function startServer(opts: { port: number; host: string; dbPath: string; 
     for (const type of ROOM_COMMANDS) {
       on(type, (p) => {
         const { room, seat } = seated(p);
-        const cmd = (type === 'UPDATE_SETTINGS' ? { type, settings: parseSettings(p.settings) } : { type }) as RoomCommand;
+        const cmd = (type === 'UPDATE_SETTINGS' ? { type, settings: parseSettings(p.settings) }
+          : type === 'ADD_BOT' ? { type, level: parseLevel(p.level) } : { type }) as RoomCommand;
         const mine = [...room.sockets[seat]];
         const out = room.command(seat, cmd);
         if (out === 'NUDGE') each(room, other(seat), (s) => s.emit('NUDGE'));

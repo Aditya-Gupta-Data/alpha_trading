@@ -1,15 +1,16 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
+import { decide, type AiLevel } from '../shared/ai';
 import { createGame, reduce, reduceSystem } from '../shared/engine';
 import { randomHex256 } from '../shared/rng';
 import { sanitizeStateForPlayer } from '../shared/view';
-import { other } from '../shared/rules';
+import { isAwaited, other } from '../shared/rules';
 import { CLAIM_AFTER_SECONDS, type RoomCommand, type RoomView, type SeatView } from '../shared/protocol';
 import {
   RuleError, type Action, type MasterGameState, type Seat, type Settings, type SystemAction,
 } from '../shared/types';
 import type { Store } from './store';
 
-interface SeatRecord { tokenHash: string; name: string; ready: boolean }
+interface SeatRecord { tokenHash: string; name: string; ready: boolean; bot?: AiLevel }
 export interface RoomSnapshot {
   code: string; version: number; matchNo: number; settings: Settings;
   seats: [SeatRecord | null, SeatRecord | null];
@@ -23,6 +24,9 @@ const RECENT_IDS = 200;
 /** After a restart, a turn that ran out while the server was down gets this long to resume. */
 const RESUME_GRACE_MS = 30_000;
 const NUDGE_EVERY_MS = 5_000;
+/** The computer pauses before each move, so its turn can be followed. */
+const BOT_PAUSE_MS = 900;
+const BOT_NAME = 'Captain Marlow';
 
 const hash = (token: string) => createHash('sha256').update(token).digest('hex');
 const sameHash = (a: string, b: string) => timingSafeEqual(Buffer.from(a, 'hex'), Buffer.from(b, 'hex'));
@@ -41,6 +45,7 @@ export class Room {
   readonly sockets: [Set<string>, Set<string>] = [new Set(), new Set()];
   private awaySince: [number, number] = [Date.now(), Date.now()];
   private timer: NodeJS.Timeout | null = null;
+  private botTimer: NodeJS.Timeout | null = null;
   private lastNudge = 0;
   lastUsed = Date.now();
 
@@ -57,6 +62,7 @@ export class Room {
     const room = new Room(snap, store, hooks);
     if (snap.deadline !== null) snap.deadline = Math.max(snap.deadline, Date.now() + RESUME_GRACE_MS);
     room.armTimer();
+    room.armBot();
     return room;
   }
 
@@ -150,11 +156,23 @@ export class Room {
         if (!inLobby) wrong();
         if (seat !== 0) throw new RuleError('HOST_ONLY', 'Only the host can change the rules.');
         s.settings = c.settings;
-        for (const x of s.seats) if (x) x.ready = false;
+        this.unready();
+        break;
+      case 'ADD_BOT':
+        if (!inLobby || seat !== 0 || (s.seats[1] && !s.seats[1].bot)) wrong();
+        // An unguessable hash with no known token: nobody can ever sit down in this seat.
+        s.seats[1] = { tokenHash: randomHex256(), name: BOT_NAME, ready: true, bot: c.level };
+        me.ready = false;
+        break;
+      case 'REMOVE_BOT':
+        if (!inLobby || seat !== 0 || !s.seats[1]?.bot) wrong();
+        s.seats[1] = null;
+        me.ready = false;
         break;
       case 'LEAVE_ROOM':
         if (!inLobby) wrong();
         s.seats[seat] = null;
+        if (s.seats[1]?.bot) s.seats[1] = null;
         if (seat === 0 && s.seats[1]) {
           // The guest inherits the host seat, together with their connections.
           s.seats = [s.seats[1], null];
@@ -170,13 +188,14 @@ export class Room {
       case 'REQUEST_REMATCH':
         if (s.game?.phase !== 'GAME_OVER') wrong();
         s.rematch[seat] = true;
+        if (s.seats[other(seat)]?.bot) s.rematch[other(seat)] = true;
         if (s.rematch[0] && s.rematch[1]) this.startMatch(other(s.game!.firstSeat));
         break;
       case 'EXIT_TO_LOBBY':
         if (s.game?.phase !== 'GAME_OVER') wrong();
         s.game = null;
         s.rematch = [false, false];
-        for (const x of s.seats) if (x) x.ready = false;
+        this.unready();
         break;
       case 'CLAIM_VICTORY': {
         if (!s.game || s.game.phase === 'GAME_OVER') wrong();
@@ -188,7 +207,7 @@ export class Room {
         return null;
       }
       case 'NUDGE':
-        if (!s.game || Date.now() - this.lastNudge < NUDGE_EVERY_MS) throw new RuleError('TOO_SOON', 'Give them a moment.');
+        if (!s.game || s.seats[other(seat)]?.bot || Date.now() - this.lastNudge < NUDGE_EVERY_MS) throw new RuleError('TOO_SOON', 'Give them a moment.');
         this.lastNudge = Date.now();
         return 'NUDGE';
     }
@@ -207,6 +226,33 @@ export class Room {
     this.armTimer();
   }
 
+  private unready() { for (const x of this.s.seats) if (x) x.ready = !!x.bot; }
+
+  // ------------------------------------------------------------ computer player
+
+  private armBot() {
+    if (this.botTimer) clearTimeout(this.botTimer);
+    this.botTimer = null;
+    const { game, seats } = this.s;
+    const seat = seats.findIndex((x) => x?.bot) as Seat | -1;
+    if (!game || seat < 0 || !isAwaited(game, seat as Seat)) return;
+    this.botTimer = setTimeout(() => this.playBot(seat as Seat), BOT_PAUSE_MS);
+  }
+
+  private playBot(seat: Seat) {
+    const { game, seats } = this.s;
+    if (!game || !seats[seat]?.bot || !isAwaited(game, seat)) return;
+    try {
+      // The computer decides from the same sanitized view a person would get.
+      const action = decide(sanitizeStateForPlayer(game, seat), seats[seat]!.bot!, { seed: randomHex256(), counter: 0 });
+      this.advance(reduce(game, seat, action), { seat, action, at: Date.now() });
+    } catch (e) {
+      // Should never happen; if it does, the match must still go on.
+      console.error('[bot]', e);
+      if (game.turn === seat) this.system({ type: 'TIMEOUT' });
+    }
+  }
+
   // ------------------------------------------------------------ clock
 
   private startClock() {
@@ -220,7 +266,10 @@ export class Room {
     this.timer = setTimeout(() => this.system({ type: 'TIMEOUT' }), Math.max(0, this.s.deadline - Date.now()));
   }
 
-  dispose() { if (this.timer) clearTimeout(this.timer); this.timer = null; }
+  dispose() {
+    for (const t of [this.timer, this.botTimer]) if (t) clearTimeout(t);
+    this.timer = this.botTimer = null;
+  }
 
   // ------------------------------------------------------------ output
 
@@ -229,17 +278,18 @@ export class Room {
     this.lastUsed = Date.now();
     this.store.save(this.s, entry);
     this.hooks.changed(this);
+    this.armBot();
   }
 
-  private awayMs(seat: Seat) { return this.sockets[seat].size ? 0 : Date.now() - this.awaySince[seat]; }
+  private awayMs(seat: Seat) { return this.sockets[seat].size || this.s.seats[seat]?.bot ? 0 : Date.now() - this.awaySince[seat]; }
 
   viewFor(you: Seat): RoomView {
     const s = this.s;
     const seat = (i: Seat): SeatView => {
       const x = s.seats[i];
       return x && {
-        name: x.name, ready: x.ready, connected: this.sockets[i].size > 0,
-        disconnectedForMs: this.awayMs(i), wantsRematch: s.rematch[i],
+        name: x.name, ready: x.ready, connected: !!x.bot || this.sockets[i].size > 0,
+        disconnectedForMs: this.awayMs(i), wantsRematch: s.rematch[i], bot: x.bot ?? null,
       };
     };
     return {

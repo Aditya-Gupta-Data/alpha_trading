@@ -176,3 +176,29 @@ describe('room clock (simulated time)', () => {
     expect(r.viewFor(0).game).toMatchObject({ phase: 'SETUP_DRAFT', firstSeat: 1 - first });
   });
 });
+
+describe('computer seat', () => {
+  afterEach(() => { vi.useRealTimers(); });
+  it('is added by the host, plays its turns, and accepts a rematch', () => {
+    vi.useFakeTimers();
+    const r = Room.create('BCDEFG', settings({ turnTimer: 90 }), new Store(':memory:'), { changed: () => {} });
+    r.join(randomHex256(), 'A'); r.attach(0, 's0');
+    r.command(0, { type: 'ADD_BOT', level: 'EASY' }); r.command(0, { type: 'ADD_BOT', level: 'HARD' });
+    expect(() => r.join(randomHex256(), 'late')).toThrow('two players');
+    r.command(0, { type: 'UPDATE_SETTINGS', settings: settings({ turnTimer: 90 }) });
+    r.command(0, { type: 'TOGGLE_READY' });
+    expect(() => r.command(0, { type: 'NUDGE' })).toThrow();
+    // The human never moves, so the clock plays for them; the computer should win easily.
+    for (let i = 0; i < 400 && r.viewFor(0).game!.phase !== 'GAME_OVER'; i++) vi.advanceTimersByTime(30_000);
+    expect(r.viewFor(0).game).toMatchObject({ phase: 'GAME_OVER', winner: 1, winReason: 'POINTS' });
+    r.command(0, { type: 'REQUEST_REMATCH' });
+    expect(r.viewFor(0).game!.phase).toBe('SETUP_DRAFT');
+    r.dispose();
+  });
+  it('is not left alone as host when the human leaves', () => {
+    const r = Room.create('CDEFGH', settings(), new Store(':memory:'), { changed: () => {} });
+    r.join(randomHex256(), 'A'); r.command(0, { type: 'ADD_BOT', level: 'EASY' });
+    expect(r.command(0, { type: 'LEAVE_ROOM' })).toBe('LEFT');
+    expect(r.abandoned).toBe(true);
+  });
+});

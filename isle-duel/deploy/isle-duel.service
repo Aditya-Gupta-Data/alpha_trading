@@ -1,0 +1,41 @@
+[Unit]
+Description=Isle Duel game server
+After=network.target
+StartLimitIntervalSec=0
+
+[Service]
+User=@USER@
+Group=@GROUP@
+WorkingDirectory=/opt/isle-duel
+Environment=NODE_ENV=production HOST=127.0.0.1 PORT=8787 ISLE_DB=/var/lib/isle-duel/isle-duel.sqlite
+ExecStart=@NODE@ --disable-warning=ExperimentalWarning /opt/isle-duel/dist/server/index.js
+Restart=always
+RestartSec=2
+
+# A game that strangers can reach must never touch the trading files beside it:
+# home folders are invisible, the system is read-only, only its own database is writable.
+StateDirectory=isle-duel
+StateDirectoryMode=0700
+ProtectHome=yes
+ProtectSystem=strict
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectProc=invisible
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=yes
+LockPersonality=yes
+# May answer the proxy on this machine, but cannot reach the internet, the LAN or the tailnet.
+IPAddressDeny=any
+IPAddressAllow=localhost
+# Leave the analytics jobs their share of the machine.
+MemoryMax=400M
+CPUQuota=50%
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

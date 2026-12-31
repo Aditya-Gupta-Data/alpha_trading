@@ -1,4 +1,5 @@
 /** Wire contract shared by server and browser (PRD section 4.4). */
+import { AI_LEVELS, type AiLevel } from './ai';
 import {
   FACTIONS, RESOURCES, RuleError,
   type Action, type GameView, type Hand, type Resource, type Seat, type Settings, type TradeOffer,
@@ -14,6 +15,8 @@ export const CLAIM_AFTER_SECONDS = 180;
 
 export type SeatView = {
   name: string; ready: boolean; connected: boolean; disconnectedForMs: number; wantsRematch: boolean;
+  /** Difficulty when the seat is played by the computer. */
+  bot: AiLevel | null;
 } | null;
 export interface RoomView {
   code: string; you: Seat; seats: [SeatView, SeatView]; settings: Settings;
@@ -39,9 +42,11 @@ export interface ServerEvents {
 export type RoomCommand =
   | { type: 'TOGGLE_READY' } | { type: 'LEAVE_ROOM' } | { type: 'REQUEST_REMATCH' }
   | { type: 'EXIT_TO_LOBBY' } | { type: 'CLAIM_VICTORY' } | { type: 'NUDGE' }
-  | { type: 'UPDATE_SETTINGS'; settings: Settings };
+  | { type: 'UPDATE_SETTINGS'; settings: Settings }
+  | { type: 'ADD_BOT'; level: AiLevel } | { type: 'REMOVE_BOT' };
 export const ROOM_COMMANDS = [
   'TOGGLE_READY', 'LEAVE_ROOM', 'REQUEST_REMATCH', 'EXIT_TO_LOBBY', 'CLAIM_VICTORY', 'NUDGE', 'UPDATE_SETTINGS',
+  'ADD_BOT', 'REMOVE_BOT',
 ] as const;
 
 const STRUCTURE = { BUILD_ROAD: 'ROAD', BUILD_SETTLEMENT: 'SETTLEMENT', BUILD_CITY: 'CITY' } as const;
@@ -128,6 +133,8 @@ export function parseIntent(event: Intent, p: Raw): Action {
     case 'INTENT_END_TURN': return { type: 'END_TURN' };
   }
 }
+
+export const parseLevel = (v: unknown): AiLevel => oneOf(v, AI_LEVELS, 'difficulty');
 
 export function parseSettings(v: unknown): Settings {
   const o = obj(v, 'settings');

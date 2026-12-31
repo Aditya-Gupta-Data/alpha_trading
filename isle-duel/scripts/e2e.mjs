@@ -120,7 +120,7 @@ try {
     return true;
   };
 
-  let followed = 0;
+  let followed = 0; const announced = new Set(); const ringed = new Set();
   const seen = new Set(); let steps = 0; let traded = false; let resumed = false; let restarted = false;
   const mark = async (p, k) => { const tag = `${p === a ? 'phone' : 'desk'}-${k}`; if (seen.has(tag)) return null; seen.add(tag); return `04-${tag}`; };
   const over = async () => (await a.getByRole('button', { name: /Rematch|Accept rematch/ }).count()) > 0;
@@ -131,6 +131,7 @@ try {
     let acted = false;
     for (const p of [a, b]) {
       if (await over()) break;
+      if (await p.getByTestId('news').count()) announced.add(p); if (await p.getByTestId('recent').count()) ringed.add(p);
       const text = await prompt(p);
       try {
         if (/^discard/.test(text)) { await shot(p, (await mark(p, 'discard')) ?? 'zz'); await plus(p, p.getByRole('dialog')); acted = true; }
@@ -206,6 +207,7 @@ try {
     if (!acted) await a.waitForTimeout(60);
   }
   ok(await over(), `match played to the end by clicks alone (${steps} rounds, ${globalThis.retries ?? 0} retried clicks, ${followed} suggestions followed)`);
+  ok(announced.size === 2 && ringed.size === 2, 'each player is told and shown what the other did');
   await shot(a, '07-over-phone'); await shot(b, '07-over-desk');
   const wide = await a.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   ok(wide <= 0, 'no sideways scrolling on the phone');

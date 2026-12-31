@@ -1,93 +1,69 @@
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { geometry, type Point } from '../shared/hex';
-import type { Board as BoardData, GameView, Owner } from '../shared/types';
-import { Glyph, TERRAIN, portLabel } from './icons';
+import type { GameView, Owner } from '../shared/types';
+import { Glyph } from './icons';
+import { ArtDefs, Scenery, hexPoints, portAt } from './scenery';
 
 export interface Targets { kind: 'vertex' | 'edge' | 'hex'; ids: string[]; piece: 'ROAD' | 'SETTLEMENT' | 'CITY' | 'ROBBER'; owner: Owner; label: string }
 export const OWNER_COLOR: Record<Owner, string> = { 0: '#1D4ED8', 1: '#D97706', NA: '#64748B', NB: '#F8FAFC' };
 
 const INK = '#17303A';
-const hexPoints = (c: Point, r = 60) =>
-  [[0, -60], [52, -30], [52, 30], [0, 60], [-52, 30], [-52, -30]].map(([x, y]) => `${c.x + (x * r) / 60},${c.y + (y * r) / 60}`).join(' ');
+/** Lit and shaded sides of each player's pieces. */
+const SIDES: Record<Owner, [light: string, dark: string]> = { 0: ['#6C9BFF', '#12338F'], 1: ['#FFB65C', '#8F4703'], NA: ['#94A3B8', '#3B4858'], NB: ['#FFFFFF', '#B4C0CC'] };
 
 // ------------------------------------------------------------ pieces
 
 function Road({ a, b, owner, fresh }: { a: Point; b: Point; owner: Owner; fresh?: boolean }) {
   // Stop short of the corners, so buildings and junctions stay readable.
-  const [dx, dy] = [(b.x - a.x) * 0.17, (b.y - a.y) * 0.17];
-  const p = { x1: a.x + dx, y1: a.y + dy, x2: b.x - dx, y2: b.y - dy, strokeLinecap: 'round' as const };
-  return <g className={fresh ? 'fresh' : undefined}><line {...p} stroke={INK} strokeWidth="17" /><line {...p} stroke="#fff" strokeWidth="14" />
-    <line {...p} stroke={OWNER_COLOR[owner]} strokeWidth="10" /></g>;
+  const [dx, dy] = [(b.x - a.x) * 0.19, (b.y - a.y) * 0.19];
+  const bar = (up: number, stroke: string, strokeWidth: number) =>
+    <line x1={a.x + dx} y1={a.y + dy - up} x2={b.x - dx} y2={b.y - dy - up} stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" />;
+  return <g className={fresh ? 'fresh' : undefined}>{bar(-3, '#14262D', 16)}{bar(1, '#fff', 15)}{bar(0, SIDES[owner][1], 11)}{bar(2, OWNER_COLOR[owner], 9.5)}{bar(4, SIDES[owner][0], 2.5)}</g>;
 }
 function Building({ at, type, owner, fresh }: { at: Point; type: 'SETTLEMENT' | 'CITY'; owner: Owner; fresh?: boolean }) {
-  const d = type === 'CITY' ? 'M-20 17V-6l10-10L0-6v-1h20v24z' : 'M-13 14V-3L0-16 13-3v17z';
+  const [light, dark] = SIDES[owner]; const base = OWNER_COLOR[owner];
+  const city = type === 'CITY';
+  const outline = city ? 'M-22 15V-12L-13-24L-4-12V-7H14L23 3V15z' : 'M-15 13V-3L-6-15H8L17-3V13z';
   return <g transform={`translate(${at.x} ${at.y})`} strokeLinejoin="round">
-    <g className={fresh ? 'fresh' : undefined}><path d={d} fill="none" stroke={INK} strokeWidth="9" /><path d={d} fill={OWNER_COLOR[owner]} stroke="#fff" strokeWidth="4.5" />
-    {type === 'CITY' && <path d="M-14 5h8M5 3h9M5 10h9" stroke={owner === 'NB' ? INK : '#fff'} strokeWidth="2.5" />}</g>
+    <g className={fresh ? 'fresh' : undefined}>
+      <ellipse cx="2" cy={city ? 16 : 14} rx={city ? 27 : 20} ry="6" fill="#0E1F26" opacity=".4" />
+      <path d={outline} fill={INK} stroke={INK} strokeWidth="8" /><path d={outline} fill="#fff" stroke="#fff" strokeWidth="4.500" />
+      {city ? <><path d="M-4-7H14L23 3H-4z" fill={dark} /><path d="M-4 3H23V15H-4z" fill={base} /><path d="M-22 15V-12L-13-24L-4-12V15z" fill={light} /><path d="M-22-12L-13-24L-4-12z" fill={dark} />
+        <path d="M-15.500 15V7h5v8zM-15.500-6h5v6h-5zM3 6h5v5H3zM13 6h5v5h-5z" fill={INK} opacity=".7" /></>
+        : <><path d="M-6-15H8L17-3H3z" fill={dark} /><path d="M3-3H17V13H3z" fill={base} /><path d="M-15 13V-3L-6-15L3-3V13z" fill={light} /><path d="M-8.500 13V4h5v9z" fill={INK} opacity=".7" /></>}
+    </g>
   </g>;
 }
 function Robber({ at }: { at: Point }) {
-  return <g transform={`translate(${at.x - 31} ${at.y + 16})`}>
-    <path d="M-13 17c0-13 5-17 5-22a8 8 0 1 1 16 0c0 5 5 9 5 22z" fill="#111C22" stroke="#fff" strokeWidth="3" strokeLinejoin="round" />
-    <path d="M-7-8h14" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
+  return <g transform={`translate(${at.x - 30} ${at.y + 14})`}>
+    <ellipse cx="2" cy="19" rx="18" ry="5.500" fill="#0E1F26" opacity=".45" />
+    <path d="M-15 18c0-5 3-6 5-10 3-6 3-9 2-13a10 10 0 1 1 16 0c-1 4-1 7 2 13 2 4 5 5 5 10z" fill="#2A3036" stroke="#fff" strokeWidth="3" strokeLinejoin="round" />
+    <path d="M-4-19c-5 3-5 9-3 13 1 5-1 10-4 15" fill="none" stroke="#7B8894" strokeWidth="3" strokeLinecap="round" /><path d="M-9-9H9" stroke="#C01F1F" strokeWidth="4" />
   </g>;
 }
-
-// ------------------------------------------------------------ static map
-
-const Terrain = memo(function Terrain({ board }: { board: BoardData }) {
-  const g = geometry(board.mode);
-  return <>
-    {Object.values(g.hexes).map((h) => <polygon key={h.id} points={hexPoints(h.center, 80)} fill="#3B8391" />)}
-    {Object.values(g.hexes).map((h) => <polygon key={h.id} points={hexPoints(h.center, 69)} fill="#F4E9C8" />)}
-    {board.ports.map((p) => {
-      const e = g.edges[p.edgeId]; const c = g.hexes[e.hexIds[0]].center;
-      const at = { x: e.mid.x + (e.mid.x - c.x) * 0.82, y: e.mid.y + (e.mid.y - c.y) * 0.82 };
-      return <g key={p.edgeId}>
-        <title>{p.type === 'any' ? 'Harbour: any resource 3 to 1' : `Harbour: ${p.type} 2 to 1`}</title>
-        {e.vertexIds.map((v) => <line key={v} x1={at.x} y1={at.y} x2={g.vertices[v].pos.x} y2={g.vertices[v].pos.y}
-          stroke="#F4E9C8" strokeWidth="5" strokeDasharray="7 5" />)}
-        <circle cx={at.x} cy={at.y} r="25" fill="#FBF7EC" stroke={INK} strokeWidth="2.5" />
-        {p.type === 'any'
-          ? <text x={at.x} y={at.y + 6} textAnchor="middle" fontSize="18" fontWeight="700" fill={INK}>3:1</text>
-          : <><g transform={`translate(${at.x - 12} ${at.y - 21})`}><Glyph kind={p.type} /></g>
-            <text x={at.x} y={at.y + 18} textAnchor="middle" fontSize="15" fontWeight="700" fill={INK}>{portLabel(p.type)}</text></>}
-      </g>;
-    })}
-    {board.hexes.map((h) => {
-      const c = g.hexes[h.id].center;
-      const red = h.roll === 6 || h.roll === 8;
-      const pips = h.roll ? 6 - Math.abs(7 - h.roll) : 0;
-      return <g key={h.id}>
-        <title>{h.roll ? `${h.resource}, produces on ${h.roll}` : 'desert'}</title>
-        <polygon points={hexPoints(c)} fill={TERRAIN[h.resource]} stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
-        <g transform={`translate(${c.x - 17} ${c.y - 47}) scale(1.42)`}><Glyph kind={h.resource} /></g>
-        {h.roll && <>
-          <circle cx={c.x} cy={c.y + 17} r="20" fill="#FBF7EC" stroke={INK} strokeWidth="1.5" />
-          <text x={c.x} y={c.y + 22} textAnchor="middle" fontSize="21" fontWeight="800" fill={red ? '#B42318' : INK}>{h.roll}</text>
-          {Array.from({ length: pips }, (_, i) => <circle key={i} cx={c.x + (i - (pips - 1) / 2) * 5.5} cy={c.y + 29} r="1.900" fill={red ? '#B42318' : INK} />)}
-        </>}
-      </g>;
-    })}
-  </>;
-});
 
 // ------------------------------------------------------------ interactive board
 
 const TAP_SLOP = 9;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
-export function Board({ game, targets, selected, onSelect, onConfirm, busy, hint, children }: {
+function Ring({ at, r }: { at: Point; r: number }) {
+  return <g transform={`translate(${at.x} ${at.y})`} className="pointer-events-none" data-testid="recent">
+    <circle r={r} fill="none" stroke={INK} strokeWidth="9" opacity=".55" /><circle className="ring" r={r} fill="none" stroke="#FF3D7F" strokeWidth="6" /></g>;
+}
+
+export function Board({ game, targets, selected, onSelect, onConfirm, busy, hint, recent, children }: {
   game: GameView; targets: Targets | null; selected: string | null;
-  onSelect(id: string | null): void; onConfirm(id: string): void; busy: boolean; hint?: string | null; children?: ReactNode;
+  onSelect(id: string | null): void; onConfirm(id: string): void; busy: boolean; hint?: string | null; recent: string[]; children?: ReactNode;
 }) {
   const geo = geometry(game.board.mode);
   const box = useMemo(() => {
-    const pts = Object.values(geo.vertices).map((v) => v.pos);
-    const [x0, x1] = [Math.min(...pts.map((p) => p.x)) - 72, Math.max(...pts.map((p) => p.x)) + 72];
-    const [y0, y1] = [Math.min(...pts.map((p) => p.y)) - 66, Math.max(...pts.map((p) => p.y)) + 66];
+    const pts = [...Object.values(geo.vertices).flatMap(({ pos: { x, y } }) => [{ x: x - 24, y: y - 28 }, { x: x + 24, y: y + 24 }]),
+      ...game.board.ports.map((p) => portAt(geo, p)).flatMap(({ x, y }) => [{ x: x - 28, y: y - 32 }, { x: x + 28, y: y + 28 }])];
+    const [x0, x1] = [Math.min(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.x))];
+    const [y0, y1] = [Math.min(...pts.map((p) => p.y)), Math.max(...pts.map((p) => p.y))];
     return { x: x0, y: y0, w: x1 - x0, h: y1 - y0, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
-  }, [geo]);
+  }, [geo, game.board.ports]);
 
   // Pieces already standing when the map opens should not make an entrance.
   const initial = useRef(new Set([...Object.keys(game.roads), ...Object.entries(game.buildings).map(([id, b]) => `${id}${b.type}`)]));
@@ -244,8 +220,9 @@ export function Board({ game, targets, selected, onSelect, onConfirm, busy, hint
   return <div ref={wrap} className="relative h-full w-full overflow-hidden bg-sea">
     <svg ref={svg} className="board h-full w-full" viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`} role="group" aria-label="Island map"
       onPointerDown={down} onPointerMove={drag} onPointerUp={up} onPointerCancel={up}>
+      <ArtDefs />
       <g ref={world}>
-        <g opacity={targets && targets.kind !== 'hex' ? 0.62 : 1}><Terrain board={game.board} /></g>
+        <Scenery board={game.board} />
         {producing.map((h) => <polygon key={`${h.id}:${game.turnNumber}`} className="paid" points={hexPoints(geo.hexes[h.id].center, 54)} fill="none" stroke="#fff" strokeWidth="7" strokeLinejoin="round" />)}
         {Object.entries(game.roads).map(([id, owner]) => {
           const [a, b] = geo.edges[id].vertexIds.map((v) => geo.vertices[v].pos);
@@ -253,13 +230,17 @@ export function Board({ game, targets, selected, onSelect, onConfirm, busy, hint
         })}
         {!(ghost && targets?.piece === 'ROBBER') && <Robber at={geo.hexes[game.robber].center} />}
         {Object.entries(game.buildings).map(([id, b]) => <Building key={`${id}${b.type}`} at={geo.vertices[id].pos} type={b.type} owner={b.owner} fresh={!initial.current.has(`${id}${b.type}`)} />)}
+        {/* What the opponent just did stays ringed until you make a move. */}
+        {recent.map((id) => <Ring key={id} at={id === game.robber ? { x: posOf(id).x - 30, y: posOf(id).y + 12 } : posOf(id)} r={geo.edges[id] ? 27 : 32} />)}
+        {producing.map((h) => h.resource !== 'desert' && <g key={`${h.id}+${game.turnNumber}`} transform={`translate(${geo.hexes[h.id].center.x} ${geo.hexes[h.id].center.y - 26})`}>
+          <g className="rise"><circle r="21" fill="#FFF8E3" stroke={INK} strokeWidth="2.500" /><g transform="translate(-14.400 -14.400) scale(1.2)"><Glyph kind={h.resource} /></g></g></g>)}
         {targets && targets.ids.map((id) => {
           const p = posOf(id);
           const [a, b] = targets.kind === 'edge' ? geo.edges[id].vertexIds.map((v) => geo.vertices[v].pos) : [p, p];
           const line = { x1: a.x * 0.78 + b.x * 0.22, y1: a.y * 0.78 + b.y * 0.22, x2: a.x * 0.22 + b.x * 0.78, y2: a.y * 0.22 + b.y * 0.78, strokeLinecap: 'round' as const };
           return <g key={id} className="target" data-target={id} role="button" tabIndex={0} aria-label={describe(id)} opacity={id === ghost ? 0 : 1}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(id); } }}>
-            {targets.kind === 'vertex' && <><circle className="halo" cx={p.x} cy={p.y} r={id === hint ? 21 : 13} fill={id === hint ? '#FFC629' : '#fff'} fillOpacity={id === hint ? 1 : 0.85} stroke={INK} strokeWidth="3" />
+            {targets.kind === 'vertex' && <><circle className="halo" cx={p.x} cy={p.y} r={id === hint ? 19 : 10} fill={id === hint ? '#FFC629' : '#fff'} stroke={INK} strokeWidth="3" />
               <circle cx={p.x} cy={p.y} r={24 / pxPerUnit} fill="transparent" /></>}
             {targets.kind === 'edge' && <><line {...line} stroke={INK} strokeWidth={id === hint ? 21 : 13} /><line className="halo" {...line} stroke={id === hint ? '#FFC629' : '#fff'} strokeWidth={id === hint ? 15 : 8} />
               <line {...line} stroke="transparent" strokeWidth={20 / pxPerUnit} /></>}

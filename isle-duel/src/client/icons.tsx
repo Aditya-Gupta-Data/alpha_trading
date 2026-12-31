@@ -53,8 +53,8 @@ const PIPS: Record<number, [number, number][]> = {
   1: [[12, 12]], 2: [[7, 7], [17, 17]], 3: [[7, 7], [12, 12], [17, 17]], 4: [[7, 7], [17, 7], [7, 17], [17, 17]],
   5: [[7, 7], [17, 7], [12, 12], [7, 17], [17, 17]], 6: [[7, 6], [7, 12], [7, 18], [17, 6], [17, 12], [17, 18]],
 };
-export const Die = ({ n }: { n: number }) => (
-  <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden>
+export const Die = ({ n, size = 30 }: { n: number; size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
     <rect x="1" y="1" width="22" height="22" rx="5" fill="#fff" stroke="#17303A" strokeWidth="1.500" />
     {PIPS[n].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="2.200" fill="#17303A" />)}
   </svg>

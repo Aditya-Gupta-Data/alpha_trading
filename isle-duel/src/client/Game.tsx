@@ -27,7 +27,7 @@ export function Game({ t, quit }: { t: Table; quit(): void }) {
   const [build, setBuild] = useState<Build | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [faction, setFaction] = useState<Faction>('NA');
-  const [panel, setPanel] = useState<'trade' | 'cards' | 'log' | 'rules' | null>(null);
+  const [panel, setPanel] = useState<'trade' | 'cards' | 'log' | 'rules' | 'menu' | null>(null);
   const [statsOpen, setStatsOpen] = useState(true);
   const [muted, mute] = useState(isMuted);
   const [hints, setHints] = useState(() => store.get('isle_hints') !== '0');
@@ -112,6 +112,8 @@ export function Game({ t, quit }: { t: Table; quit(): void }) {
     if (Object.values(by).some(Boolean)) setGain((x) => ({ key: x.key + 1, by }));
   }, [me.resources]);
 
+  const { recent, news } = useOpponentMoves(g, t.local);
+
   const main = mine && g.phase === 'MAIN_TURN';
   const costButton = (label: string, cost: Partial<Hand>, why: string | null, on: boolean, click: () => void) => {
     const icons = RESOURCES.flatMap((r) => Array.from({ length: cost[r] ?? 0 }, (_, i) => ({ r, have: me.resources![r] > i })));
@@ -127,7 +129,8 @@ export function Game({ t, quit }: { t: Table; quit(): void }) {
   const log = <ol className="space-y-1 text-sm">
     {[...g.log].reverse().map((e) => <li key={e.id} className="leading-snug">
       {e.seat !== null && <b className={e.seat ? 'text-[#9A5304]' : 'text-seat0'}>{names[e.seat]} </b>}{e.text}</li>)}</ol>;
-  const last = g.log.at(-1);
+  const flipHints = () => { store.set('isle_hints', hints ? '0' : '1'); setHints(!hints); };
+  const flipSound = () => { setMuted(!muted); mute(!muted); };
 
   return <div className="table-grid">
     <header style={{ gridArea: 'players' }} className="bg-deep px-2 pb-1.5" >
@@ -136,9 +139,14 @@ export function Game({ t, quit }: { t: Table; quit(): void }) {
     </header>
 
     <main style={{ gridArea: 'board' }} className="relative min-h-0">
-      <Board game={g} targets={targets} selected={selected} onSelect={setSelected} onConfirm={confirm} busy={t.busy} hint={hint}>
+      <Board game={g} targets={targets} selected={selected} onSelect={setSelected} onConfirm={confirm} busy={t.busy} hint={hint} recent={recent}>
         <Banner t={t} opponent={other(you)} name={names[other(you)]} />
         <PairBadge small />
+        <DiceThrow g={g} />
+        {news.length > 0 && !selected && <div className="pointer-events-none absolute inset-x-0 top-2 z-10 flex justify-center px-14">
+          <p key={news.at(-1)!.id} role="status" data-testid="news" className="news rounded-lg border-l-[10px] bg-ink px-3 py-1.5 text-[16px] font-bold leading-tight text-white shadow-lg shadow-black/40 min-[960px]:text-2xl"
+            style={{ borderColor: OWNER_COLOR[other(you)] }}>{names[other(you)]} {news.map((e) => e.text).join(', then ')}</p></div>}
+        <button className="btn absolute right-2 top-2 z-10 w-11 bg-paper/90 px-0 text-lg min-[960px]:hidden" aria-label="Menu" onClick={() => setPanel('menu')}>☰</button>
       </Board>
     </main>
 
@@ -146,8 +154,7 @@ export function Game({ t, quit }: { t: Table; quit(): void }) {
       onConfirm={confirm} onCancel={() => setBuild(null)} />
 
     <section style={{ gridArea: 'dock', paddingBottom: 'max(8px, env(safe-area-inset-bottom))' }} aria-label="Your controls"
-      className="flex min-h-0 flex-col gap-2 overflow-y-auto bg-paper px-2 pt-2 min-[960px]:px-3">
-
+      className="flex min-h-0 flex-col gap-1.5 overflow-y-auto bg-paper px-2 pt-1.5 min-[960px]:gap-2 min-[960px]:px-3 min-[960px]:pt-2">
 
       <div className="grid shrink-0 grid-cols-5 gap-1.5" aria-label="Your resources">
         {RESOURCES.map((r) => <div key={r} className={`relative flex items-center justify-center gap-1 rounded-md border border-ink/30 py-1 ${me.resources![r] ? '' : 'opacity-45'}`} style={{ background: TERRAIN[r] }}
@@ -156,10 +163,10 @@ export function Game({ t, quit }: { t: Table; quit(): void }) {
       </div>
 
       {/* Every variant of this block is equally tall, so the map never shifts under a finger. */}
-      {usable.length > 0 ? <div className="flex h-[104px] shrink-0 gap-1.5">{FACTIONS.map((f) =>
+      {usable.length > 0 ? <div className="flex h-[98px] shrink-0 gap-1.5">{FACTIONS.map((f) =>
         <button key={f} className={`btn flex-1 text-base ${nf === f ? 'btn-on' : ''}`} aria-pressed={nf === f} disabled={!usable.includes(f)} onClick={() => { wanted.current = null; setFaction(f); }}>
           <span className="inline-block h-5 w-5 rounded-sm border-2 border-ink" style={{ background: OWNER_COLOR[f] }} />{FACTION_LABEL[f]}</button>)}</div>
-        : <div className="tight grid h-[104px] shrink-0 grid-cols-4 grid-rows-[54px_44px] gap-1.5">
+        : <div className="tight grid h-[98px] shrink-0 grid-cols-4 grid-rows-[48px_44px] gap-1.5">
           {buildButton('ROAD', 'Road', me.roadsLeft, () => legalRoads(g, you))}
           {buildButton('SETTLEMENT', 'Settle', me.settlementsLeft, () => legalSettlements(g, you))}
           {buildButton('CITY', 'City', me.citiesLeft, () => legalCities(g, you))}
@@ -169,18 +176,19 @@ export function Game({ t, quit }: { t: Table; quit(): void }) {
           <button className="btn col-span-2" disabled={!main || t.busy} onClick={() => t.act({ type: 'END_TURN' })}>End turn</button>
         </div>}
 
-      <div className="flex items-center gap-3 text-sm">
-        <button className="min-h-[32px] min-w-0 flex-1 truncate text-left text-soft underline decoration-dotted underline-offset-2 min-[960px]:invisible" onClick={() => setPanel('log')}>
-          {last && last.seat !== null && names[last.seat]} {last?.text}</button>
+      <div className="hidden items-center justify-end gap-3 text-sm min-[960px]:flex">
         <button className="min-h-[32px] font-semibold underline underline-offset-2" onClick={() => setPanel('rules')}>Rules</button>
-        <button className="min-h-[32px] font-semibold underline underline-offset-2" onClick={() => { store.set('isle_hints', hints ? '0' : '1'); setHints(!hints); }}>{hints ? 'Hints on' : 'Hints off'}</button>
-        <button className="min-h-[32px] font-semibold underline underline-offset-2" onClick={() => { setMuted(!muted); mute(!muted); }}>{muted ? 'Sound off' : 'Sound on'}</button>
+        <button className="min-h-[32px] font-semibold underline underline-offset-2" onClick={flipHints}>{hints ? 'Hints on' : 'Hints off'}</button>
+        <button className="min-h-[32px] font-semibold underline underline-offset-2" onClick={flipSound}>{muted ? 'Sound off' : 'Sound on'}</button>
       </div>
       <div className="hidden min-h-0 flex-1 overflow-y-auto border-t border-ink/15 pt-2 min-[960px]:block"><h2 className="mb-1 text-lg">Log</h2>{log}</div>
     </section>
 
     {panel === 'trade' && main && <TradeDialog start={tradeStart} t={t} g={g} close={() => setPanel(null)} />}
     {panel === 'cards' && <CardsDialog t={t} g={g} close={() => setPanel(null)} />}
+    {panel === 'menu' && <Dialog title="Menu" onClose={() => setPanel(null)}><div className="grid grid-cols-2 gap-2">
+      <button className="btn" onClick={() => setPanel('log')}>What happened (log)</button><button className="btn" onClick={() => setPanel('rules')}>How to play</button>
+      <button className="btn" onClick={flipHints}>{hints ? 'Hints on' : 'Hints off'}</button><button className="btn" onClick={flipSound}>{muted ? 'Sound off' : 'Sound on'}</button></div></Dialog>}
     {panel === 'log' && <Dialog title="Log" onClose={() => setPanel(null)}>{log}</Dialog>}
     {panel === 'rules' && <Dialog title="How to play" onClose={() => setPanel(null)}><Rules /></Dialog>}
     {g.phase === 'DISCARD_PENDING' && g.pendingDiscards.includes(you) && <DiscardDialog key={you} t={t} g={g} />}
@@ -191,6 +199,46 @@ export function Game({ t, quit }: { t: Table; quit(): void }) {
       ? <GameOverDialog t={t} g={g} names={names} close={() => setStatsOpen(false)} quit={quit} />
       : <button className="btn btn-on fixed bottom-4 left-1/2 z-30 -translate-x-1/2 shadow-lg" onClick={() => setStatsOpen(true)}>Show results</button>)}
   </div>;
+}
+
+/** What the opponent has just done: spots to ring on the map until you act, and lines to announce for a few seconds. */
+function useOpponentMoves(g: GameView, off: boolean) {
+  const prev = useRef(g);
+  const [recent, setRecent] = useState<string[]>([]);
+  const [news, setNews] = useState<GameView['log']>([]);
+  useEffect(() => {
+    const p = prev.current; prev.current = g;
+    if (off || p === g) return;
+    const changed = [...Object.keys(g.roads).filter((id) => !p.roads[id] && g.roads[id] !== g.you), ...Object.keys(g.buildings).filter((id) => g.buildings[id].type !== p.buildings[id]?.type && g.buildings[id].owner !== g.you),
+      ...(g.robber !== p.robber ? [g.robber] : [])];
+    if (p.turn !== g.you) { if (changed.length) setRecent((r) => [...new Set([...r.filter((id) => !p.board.hexes.some((h) => h.id === id) || g.robber === id), ...changed])]); }
+    else if (changed.length || g.phase !== p.phase || g.turnNumber !== p.turnNumber) setRecent([]);
+    const from = p.log.at(-1)?.id ?? -1;
+    const fresh = g.log.filter((e) => e.id > from && e.seat === other(g.you) && !/^(collected|takes the first|starts with)/.test(e.text));
+    if (fresh.length) setNews((n) => [...n, ...fresh].slice(-2));
+  }, [g, off]);
+  useEffect(() => {
+    if (!news.length) return;
+    const id = setTimeout(() => setNews([]), 5000);
+    return () => clearTimeout(id);
+  }, [news]);
+  return { recent, news };
+}
+
+/** Both dice tumble across the map on every roll. */
+function DiceThrow({ g }: { g: GameView }) {
+  const turn = g.lastRoll?.turn ?? -1;
+  const first = useRef(turn);
+  const [show, setShow] = useState(-1);
+  useEffect(() => {
+    if (turn === first.current) return;
+    first.current = turn; setShow(turn);
+    const id = setTimeout(() => setShow(-1), 1700);
+    return () => clearTimeout(id);
+  }, [turn]);
+  if (show !== turn || !g.lastRoll) return null;
+  return <div key={turn} aria-hidden className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center gap-4">
+    {g.lastRoll.dice.map((n, i) => <span key={i} className={`throw throw-${i} drop-shadow-lg`}><Die n={n} size={76} /></span>)}</div>;
 }
 
 function PlayerCard({ g, seat, name, you }: { g: GameView; seat: Seat; name: string; you: boolean }) {
@@ -269,7 +317,7 @@ function NextBar({ t, g, names, build, advice, hint, selected, awaited, label, o
 
   const left = t.turnEndsAt === null || g.phase === 'GAME_OVER' ? null : Math.max(0, Math.ceil((t.turnEndsAt - now) / 1000));
   return <section style={{ gridArea: 'next' }} aria-label="Next step" data-testid="next" data-step={step}
-    className={`flex h-[72px] items-center gap-2.5 px-3 transition-colors min-[960px]:h-[84px] min-[960px]:px-5 ${awaited ? 'bg-[#F2C14E] text-ink' : 'bg-deep text-paper'}`}>
+    className={`flex h-[64px] items-center gap-2.5 px-3 transition-colors min-[960px]:h-[84px] min-[960px]:px-5 ${awaited ? 'bg-[#F2C14E] text-ink' : 'bg-deep text-paper'}`}>
     {roll && <span className="flex shrink-0 gap-1" role="img" aria-label={`Rolled ${roll.sum}`}><Die n={roll.dice[0]} /><Die n={roll.dice[1]} /></span>}
     <div className="min-w-0 flex-1" aria-live="polite">
       <p className="line-clamp-2 text-[17px] font-bold leading-tight min-[960px]:text-2xl" data-testid="prompt">{head}</p>

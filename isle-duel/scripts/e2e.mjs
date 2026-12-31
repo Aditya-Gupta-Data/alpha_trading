@@ -72,7 +72,11 @@ try {
   const heights = [await size(a), await size(b)];
 
   /** Touch a legal target near the middle of the map, then confirm it. Fails unless both steps work. */
+  let lastTap = null;
   const place = async (p, tag, second = false) => {
+    // A spot suggested a moment ago is already selected, and tapping it again would confirm it.
+    const ready = p.getByRole('dialog', { name: 'Confirm placement' });
+    if (await ready.count()) { await ready.getByRole('button').first().click(); await ready.waitFor({ state: 'detached' }); return; }
     const ids = await p.locator('.target').evaluateAll((els) => {
       const r = document.querySelector('.board').getBoundingClientRect();
       return els.map((e) => { const q = e.getBoundingClientRect(); return { id: e.dataset.target, x: q.x + q.width / 2, y: q.y + q.height / 2 }; })
@@ -81,6 +85,7 @@ try {
     });
     if (!ids.length) throw new Error('FAILED: every legal spot is hidden behind a control');
     const q = ids[Math.floor(Math.random() * Math.min(ids.length, 6))];
+    lastTap = { q, second, faction: await p.locator('[aria-pressed=true]').allInnerTexts() };
     const touch = (x, y) => (p === a ? p.touchscreen.tap(x, y) : p.mouse.click(x, y));
     await touch(q.x, q.y);
     const go = p.getByRole('dialog', { name: 'Confirm placement' });
@@ -171,8 +176,10 @@ try {
           }
         }
       } catch (e) {
+        console.log('retry:', p === a ? 'phone' : 'desk', await prompt(p), '|', e.message.replace(/\x1b\[\d+m/g, '').split('\n').slice(0, 5).join(' ').slice(0, 260), '|', JSON.stringify(lastTap));
+        await shot(p, `retry-${globalThis.retries ?? 0}`);
         for (const x of [a, b]) for (const n of ['Close', 'Cancel']) await x.getByRole('button', { name: n, exact: true }).click({ timeout: 150 }).catch(() => {});
-        console.log('retry:', e.message.split('\n')[0].slice(0, 160));
+
         // The other player's move can legitimately close what was being pressed; a real fault repeats.
         if (/FAILED/.test(e.message)) throw e;
         seen.add('retry'); globalThis.retries = (globalThis.retries ?? 0) + 1;

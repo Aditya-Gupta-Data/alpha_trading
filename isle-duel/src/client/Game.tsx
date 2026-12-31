@@ -10,7 +10,6 @@ import { CardsDialog, DiscardDialog, GameOverDialog, MonopolyDialog, OfferDialog
 import { Die, ResIcon, TERRAIN } from './icons';
 import { advise, spotOf, type Advice } from './advice';
 import { store } from './identity';
-import { PairBadge } from './newyear';
 import { whyNot } from './why';
 import { chime, isMuted, setMuted } from './sound';
 import { toast, type Table } from './table';
@@ -149,7 +148,6 @@ export function Game({ t, quit }: { t: Table; quit(): void }) {
       <Board game={g} targets={targets} selected={selected} onSelect={setSelected} onConfirm={confirm} busy={t.busy} hint={hint} recent={recent}
         onDenied={(id) => { if (targets) toast(whyNot(g, targets.piece, targets.owner, id, names), true); }}>
         <Banner t={t} opponent={other(you)} name={names[other(you)]} />
-        <PairBadge small />
         <DiceThrow g={g} />
         {news.length > 0 && !selected && <div className="pointer-events-none absolute inset-x-0 top-2 z-10 flex justify-center px-14">
           <p key={news.at(-1)!.id} role="status" data-testid="news" className="news rounded-lg border-l-[10px] bg-ink px-3 py-1.5 text-[16px] font-bold leading-tight text-white shadow-lg shadow-black/40 min-[960px]:text-2xl"

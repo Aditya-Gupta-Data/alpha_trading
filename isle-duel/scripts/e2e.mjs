@@ -76,10 +76,10 @@ try {
     const ids = await p.locator('.target').evaluateAll((els) => {
       const r = document.querySelector('.board').getBoundingClientRect();
       return els.map((e) => { const q = e.getBoundingClientRect(); return { id: e.dataset.target, x: q.x + q.width / 2, y: q.y + q.height / 2 }; })
-        .filter((q) => q.x > r.x + 8 && q.x < r.right - 60 && q.y > r.y + 60 && q.y < r.bottom - 8)
+        .filter((q) => document.elementFromPoint(q.x, q.y)?.closest('.board')) // skip anything a control really covers
         .map((q) => ({ ...q, d: Math.hypot(q.x - r.x - r.width / 2, q.y - r.y - r.height / 2) })).sort((m, n) => m.d - n.d);
     });
-    if (!ids.length) throw new Error('no reachable target');
+    if (!ids.length) throw new Error('FAILED: every legal spot is hidden behind a control');
     const q = ids[Math.floor(Math.random() * Math.min(ids.length, 6))];
     const touch = (x, y) => (p === a ? p.touchscreen.tap(x, y) : p.mouse.click(x, y));
     await touch(q.x, q.y);

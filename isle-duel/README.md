@@ -17,6 +17,8 @@ Open <http://localhost:8787>.
 
 ## Put it on the Mini PC
 
+Handing this to an assistant that can reach the Mini PC? Point it at [deploy/MINIPC.md](deploy/MINIPC.md).
+
 Use a separate copy, so the trading checkout and its cron jobs are untouched:
 
 ```bash
@@ -27,39 +29,33 @@ bash deploy/install.sh
 ```
 
 The game runs as its own user with no view of the home folders, no internet access, half a
-CPU core and 400 MB of memory at most. To run it as an existing Linux login instead of the
-new `isleduel` user, put `GAME_USER=thatlogin` in front of `bash`.
+CPU core and 400 MB of memory at most. It does not use the `hega` login on purpose: that login could
+read the saved matches, hidden cards included.
 
 To update later: `git pull`, then `bash deploy/install.sh` again. Matches in progress survive.
 
-### Let people in
+### Give it a web address
 
-The installer leaves the game reachable from the Mini PC only. Choose **one**:
-
-**Private: only people on your Tailscale network.** Your friend needs the Tailscale app and an
-invitation (or the Mini PC shared with them in the Tailscale admin page).
+The installer leaves the game reachable from the Mini PC only. This gives it its own address,
+`https://isleduel.<your-network>.ts.net`:
 
 ```bash
-sudo tailscale serve --bg 8787
+bash deploy/web-address.sh public     # anyone with the address can play, no app needed
+bash deploy/web-address.sh private    # only through Tailscale
+bash deploy/web-address.sh off        # close it again
 ```
 
-**Public: anyone with the address, no app needed.** This makes a page on your home machine
-reachable from the internet. Funnel must be allowed once in the Tailscale admin page; the
-command prints the link if it is not.
-
-```bash
-sudo tailscale funnel --bg 8787
-```
-
-Either way `tailscale serve status` shows the `https://….ts.net` address to open. If that
-command already lists something before you start, stop and check what it is first.
-To close it again: `sudo tailscale serve --https=443 off` (or `funnel` instead of `serve`).
+It joins Tailscale as a separate device called `isleduel`, so the Mini PC keeps its own name and
+settings. The script prints a link to approve it. **Public** makes a page on your home machine
+reachable from the internet. For **private**, share the `isleduel` device with your friend's Tailscale
+account in the admin page.
 
 ### Look after it
 
 ```bash
 systemctl status isle-duel            # is it running?
 sudo journalctl -u isle-duel -n 50    # recent messages
+sudo journalctl -u isle-duel-web -n 50  # the web address
 bash deploy/uninstall.sh              # remove it; saved games stay in /var/lib/isle-duel
 ```
 
@@ -75,7 +71,7 @@ Rooms unused for 14 days are deleted.
 | `src/shared/view.ts` | The only way match state leaves the server; hides hands, deck and seed. |
 | `src/shared/protocol.ts` | Wire events and input validation. |
 | `src/server/` | Rooms, seats, timers, SQLite snapshots and action log, Socket.IO. |
-| `src/client/` | React interface; `Board.tsx` is the SVG map. |
+| `src/client/` | React interface; `Board.tsx` is the SVG map, `advice.ts` the next-move hints. |
 
 ```bash
 npm run dev                  # live-reloading client on :5173, server on :8787

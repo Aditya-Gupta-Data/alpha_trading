@@ -97,6 +97,25 @@ try {
     await main.click();
   };
 
+  /** Press the suggested move, as a player who trusts the hints would. The desktop player does so half the time. */
+  const follow = async (p, text) => {
+    if (!/^(place|roll|main)/.test(text) || (p === b && Math.random() < 0.5)) return false;
+    const button = p.getByTestId('next').getByRole('button');
+    if (!(await button.count())) throw new Error(`FAILED: no button offered at "${text}"`);
+    const label = await button.textContent();
+    if (label === 'Cancel') return false;
+    await p.waitForTimeout(360); await button.click(); followed++;
+    if (label === 'Open cards') { await p.getByRole('dialog', { name: 'Your cards' }).getByRole('button', { name: 'Play' }).and(p.locator(':enabled')).first().click(); }
+    if (label === 'Open trade') {
+      const d = p.getByRole('dialog', { name: 'Trade' }); const main = d.locator('.btn-main:enabled');
+      // Everything is filled in already: a swap, a bank trade or an offer has its button ready.
+      if (await main.count()) await main.first().click(); else await d.getByRole('button', { name: /desert/ }).click();
+      await p.waitForTimeout(150); await d.getByRole('button', { name: 'Close' }).click({ timeout: 300 }).catch(() => {});
+    }
+    return true;
+  };
+
+  let followed = 0;
   const seen = new Set(); let steps = 0; let traded = false; let resumed = false; let restarted = false;
   const mark = async (p, k) => { const tag = `${p === a ? 'phone' : 'desk'}-${k}`; if (seen.has(tag)) return null; seen.add(tag); return `04-${tag}`; };
   const over = async () => (await a.getByRole('button', { name: /Rematch|Accept rematch/ }).count()) > 0;
@@ -111,6 +130,7 @@ try {
       try {
         if (/^discard/.test(text)) { await shot(p, (await mark(p, 'discard')) ?? 'zz'); await plus(p, p.getByRole('dialog')); acted = true; }
         else if (/^offer/.test(text)) { await shot(p, (await mark(p, 'offer')) ?? 'zz'); const acc = p.getByRole('button', { name: 'Accept' }); if (await acc.isEnabled()) await acc.click(); else await press(p, 'Decline'); acted = true; }
+        else if (traded && await follow(p, text)) acted = true;
         else if (await p.locator('.target').count()) { const k = text.replace(/\W+/g, '-').slice(0, 24); await place(p, await mark(p, k), steps % 2 === 0); acted = true; }
         else if (/^roll/.test(text)) { await press(p, 'Roll dice'); acted = true; }
         else if (await p.getByRole('dialog', { name: 'Take any 2 cards' }).count()) { await plus(p, p.getByRole('dialog')); acted = true; }
@@ -178,7 +198,7 @@ try {
     ok2(await size(a) === heights[0] && await size(b) === heights[1], 'the map changed size mid-match');
     if (!acted) await a.waitForTimeout(60);
   }
-  ok(await over(), `match played to the end by clicks alone (${steps} rounds, ${globalThis.retries ?? 0} retried clicks)`);
+  ok(await over(), `match played to the end by clicks alone (${steps} rounds, ${globalThis.retries ?? 0} retried clicks, ${followed} suggestions followed)`);
   await shot(a, '07-over-phone'); await shot(b, '07-over-desk');
   const wide = await a.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   ok(wide <= 0, 'no sideways scrolling on the phone');

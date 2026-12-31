@@ -55,7 +55,7 @@ sudo systemctl restart isle-duel
 for _ in $(seq 1 20); do
     if [ "$(curl -fsS http://127.0.0.1:8787/healthz 2>/dev/null)" = ok ]; then
         echo; echo "Isle Duel is running on this machine as '$GAME_USER'. Saved games survive reboots."
-        echo "Now choose who can reach it; see 'Let people in' in README.md."
+        echo "Next, give it a web address:  bash deploy/web-address.sh public   (or private)"
         exit 0
     fi
     sleep 0.5

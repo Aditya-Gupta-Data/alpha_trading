@@ -1,0 +1,33 @@
+[Unit]
+Description=Web address for Isle Duel (its own Tailscale device, separate from this machine's)
+After=network-online.target isle-duel.service
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+User=@USER@
+Group=@GROUP@
+# Userspace networking: adds no network interface, routes or firewall rules to this machine.
+ExecStart=@TAILSCALED@ --tun=userspace-networking --port=0 --statedir=/var/lib/isle-duel-web --socket=/run/isle-duel-web/tailscaled.sock
+Restart=always
+RestartSec=5
+StateDirectory=isle-duel-web
+StateDirectoryMode=0700
+RuntimeDirectory=isle-duel-web
+ProtectHome=yes
+ProtectSystem=strict
+PrivateTmp=yes
+ProtectProc=invisible
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryMax=300M
+CPUQuota=50%
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

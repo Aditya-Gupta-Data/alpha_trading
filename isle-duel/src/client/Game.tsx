@@ -10,6 +10,7 @@ import { CardsDialog, DiscardDialog, GameOverDialog, MonopolyDialog, OfferDialog
 import { Die, ResIcon, TERRAIN } from './icons';
 import { advise, spotOf, type Advice } from './advice';
 import { store } from './identity';
+import { PairBadge } from './newyear';
 import { chime, isMuted, setMuted } from './sound';
 import type { Table } from './table';
 import { Dialog, Rules, useNow } from './ui';
@@ -137,6 +138,7 @@ export function Game({ t, quit }: { t: Table; quit(): void }) {
     <main style={{ gridArea: 'board' }} className="relative min-h-0">
       <Board game={g} targets={targets} selected={selected} onSelect={setSelected} onConfirm={confirm} busy={t.busy} hint={hint}>
         <Banner t={t} opponent={other(you)} name={names[other(you)]} />
+        <PairBadge small />
       </Board>
     </main>
 

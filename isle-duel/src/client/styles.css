@@ -49,4 +49,8 @@
 @keyframes gain { 0% { transform: translateY(8px); opacity: 0; } 12%, 70% { transform: none; opacity: 1; } 100% { opacity: 0; } }
 /* Fingers pinch; only a mouse needs zoom buttons. */
 @media (pointer: coarse) { .zoom { display: none; } }
-@media (prefers-reduced-motion: reduce) { .halo, .fresh { animation: none; } }
+.confetti { position: absolute; top: -24px; border-radius: 2px; opacity: 0; animation: fall 4s linear 2; }
+@keyframes fall { 0% { transform: none; opacity: 1; } 85% { opacity: 1; } 100% { transform: translate(28px, 105vh) rotate(620deg); opacity: 0; } }
+.greeting { animation: greet .5s ease-out; }
+@keyframes greet { 0% { transform: scale(.8); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .halo, .fresh, .confetti, .greeting { animation: none; } }

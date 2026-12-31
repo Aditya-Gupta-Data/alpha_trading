@@ -5,6 +5,7 @@ import { DEFAULT_SETTINGS, type Settings } from '../shared/types';
 import { Game } from './Game';
 import { hotseat } from './hotseat';
 import { displayName, setDisplayName } from './identity';
+import { NewYearParty, PairBadge } from './newyear';
 import { online } from './online';
 import { unlockAudio } from './sound';
 import { Emitter, toast, toasts, type Table } from './table';
@@ -25,6 +26,7 @@ export function App() {
   const code = path.match(/^\/room\/([^/]+)/)?.[1].toUpperCase();
   return <>
     {code ? <RoomPage key={code} code={code} /> : path === '/local' ? <LocalPage /> : <Home />}
+    <NewYearParty />
     <div className="pointer-events-none fixed inset-x-0 top-[104px] z-50 flex flex-col items-center gap-1.5 px-3" role="status">
       {notes.map((n) => <div key={n.id} className="rounded-md bg-ink px-3.5 py-2 text-sm font-semibold text-paper shadow-lg">{n.text}</div>)}
     </div>
@@ -35,7 +37,7 @@ const Page = ({ children }: { children: ReactNode }) =>
   <div className="min-h-full bg-sea px-4 py-8"><div className="mx-auto w-full max-w-md">{children}</div></div>;
 const Title = () => <div className="mb-6 text-paper">
   <img src="/icon.svg" alt="" className="mb-3 h-14 w-14" />
-  <h1 className="text-5xl leading-none">Isle Duel</h1></div>;
+  <h1 className="text-5xl leading-none">Isle Duel</h1><PairBadge /></div>;
 
 function NameField({ onDone }: { onDone?: () => void }) {
   const [v, set] = useState(displayName);
@@ -100,8 +102,8 @@ function Lobby({ t, quit }: { t: Table; quit(): void }) {
     }
   };
   return <Page>
-    <div className="mb-4 flex items-end justify-between text-paper"><div><p className="text-sm">Room</p>
-      <h1 className="font-sans text-4xl tracking-[.15em]" data-testid="code">{room.code}</h1></div>
+    <div className="mb-4 flex items-start justify-between text-paper"><div><p className="text-sm">Room</p>
+      <h1 className="font-sans text-4xl tracking-[.15em]" data-testid="code">{room.code}</h1><PairBadge /></div>
       <button className="btn" onClick={quit}>Leave</button></div>
     <div className="card space-y-5 p-4">
       {!full && <div><p className="mb-1.5 text-sm font-semibold">Send this link to your opponent</p>

@@ -1,4 +1,5 @@
 import { mkdtempSync, rmSync } from 'node:fs';
+import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -200,5 +201,16 @@ describe('computer seat', () => {
     r.join(randomHex256(), 'A'); r.command(0, { type: 'ADD_BOT', level: 'EASY' });
     expect(r.command(0, { type: 'LEAVE_ROOM' })).toBe('LEFT');
     expect(r.abandoned).toBe(true);
+  });
+});
+
+describe('shutdown', () => {
+  it('does not wait for a connection that went silent', async () => {
+    const silent = connect(server.port, '127.0.0.1'); silent.on('error', () => {});
+    silent.write('POST / HTTP/1.1\r\nHost: a\r\nContent-Length: 50\r\n\r\nhalf');
+    await new Promise((r) => setTimeout(r, 100));
+    const t = Date.now(); await server.close();
+    expect(Date.now() - t).toBeLessThan(1000);
+    await boot();
   });
 });

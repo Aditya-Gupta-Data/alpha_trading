@@ -224,7 +224,10 @@ export function startServer(opts: { port: number; host: string; dbPath: string; 
         port: typeof addr === 'object' && addr ? addr.port : opts.port,
         close: async () => {
           clearInterval(sweep);
-          await io.close();
+          // A phone that dropped off the network leaves its connection half open; do not wait for it.
+          const closed = io.close();
+          http.closeAllConnections();
+          await closed;
           for (const r of rooms.values()) r.dispose();
           store.close();
         },

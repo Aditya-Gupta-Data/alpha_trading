@@ -235,6 +235,13 @@ regenerates that day's entry rather than duplicating it.
 
 <!-- WRAP_SESSION:INSERT_BELOW -->
 
+### 2026-12-31 · 3 commits · 51 files touched
+
+- `f1e1783` feat(isle-duel): small-phone and screen-reader fixes, setup guide; docs: handover
+- `b50ee8e` feat(isle-duel): browser client, computer opponent, Mini PC installer
+- `6d90273` feat(isle-duel): rules engine, bots and authoritative multiplayer server
+
+
 ### 2026-12-26 · 2 commits · 19 files touched
 
 - `c5ae170` docs: 12-26 — #193 deployed to the VM

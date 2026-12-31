@@ -103,6 +103,7 @@ try {
   const started = Date.now();
   while (!(await over()) && Date.now() - started < 420_000) {
     steps++;
+    if (steps % 100 === 0) console.log(`     round ${steps}: ${(await a.locator('header section').allInnerTexts()).map((x) => x.split('\n').slice(0, 3).join(' ')).join(' | ')} | ${await prompt(a)}`);
     let acted = false;
     for (const p of [a, b]) {
       if (await over()) break;

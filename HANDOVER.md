@@ -43,14 +43,17 @@ the agent's job under the Session Wrap rule above.
 > section contradicts a newer one, **the newer one wins.** For the narrative
 > arc, see `PROJECT_TIMELINE.md`; for the reasoning, `DECISIONS.md`.
 
-## 2026-12-31 (Thu) — Isle Duel, a separate browser game, built in `isle-duel/` on branch `claude/busy-newton-hfcluy`; NOT merged, NOT deployed; trading system unchanged
+## 2026-12-31 (Thu, ~18:30 IST) — Isle Duel (a separate browser game) is LIVE and PUBLIC on the Mini PC; trading system unchanged
 
-- **What it is:** a two-player hex strategy game from the owner's PRD (online by link, against the computer, or two on one device). Node/TypeScript, self-contained: it imports nothing from `src/`, nothing imports it, and it is on no cron, service or execution path. No trading file changed.
-- **Where it should run (owner, 12-31):** the Mini PC, with the Mac off, at its own address `isleduel.<tailnet>.ts.net`. `isle-duel/deploy/install.sh` adds one service (`isle-duel`, 127.0.0.1:8787, own user `isleduel`, home folders hidden, no outbound network, 400 MB / half a core). `deploy/web-address.sh public|private` adds a second (`isle-duel-web`): a separate userspace Tailscale device named `isleduel`, so `minipc1` keeps its own name and settings. **Neither script has been run on the Mini PC.**
-- **Tested here:** 51 unit and socket tests; 1,000 bot matches without a deadlock; real Chromium windows (phone and desktop) playing full matches by clicks with a refresh, a network drop and a server restart in the middle; the second Tailscale copy starts as a non-root user, but its login could not be tried from the cloud. NOT tested: real phones, Safari, two separate networks, the Mini PC itself.
-- **Hega:** has a locked-down Linux login on the Mini PC (`hega`, web terminal, set up 11-22 per the "Mini PC remote access setup" chat) and an own Tailscale account. The game deliberately does not run as `hega`: that login could read the saved matches, hidden cards included.
-- **Do first:** an agent on the owner's Mac (SSH access) follows `isle-duel/deploy/MINIPC.md`. The owner chooses public (anyone with the address) or private (Tailscale only).
-- **Trading state:** not checked this session. The 12-26 block below still stands, including its "do first".
+- **Live (verified 18:29 IST):** the game from branch `claude/busy-newton-hfcluy` at `9ce9ad5` runs on `minipc1` as `isle-duel` (127.0.0.1:8787) and `isle-duel-web` (its own Tailscale device `isleduel`, Funnel on). All three public entry points returned the page, health and a websocket. The branch is NOT merged; the game is on no trading path.
+- **Isolation (service settings read, not attacked):** user `isleduel`, home folders hidden, read-only system, 400 MB / half a core; the game service may talk to localhost only. The web-address service does have internet access.
+- **Changed on the Mini PC:** Node 22.24.0 (snap), the user `isleduel`, two systemd services, a clone at `~/isle-duel-src`, and a new `mini_pc1` password (owner reset it). `~/alpha_trading` is still `9283918`, and `hega-ttyd` and the private Tailscale pages are still up.
+- **What it is:** a two-player hex strategy game from the owner's PRD (online by link, against the computer, or two on one device) in `isle-duel/`. Node/TypeScript; imports nothing from `src/`, nothing imports it.
+- **Tested in the cloud session:** 51 unit and socket tests; 1,000 bot matches without a deadlock; Chromium windows (phone and desktop) playing full matches by clicks with a refresh, a network drop and a server restart in the middle. The owner reports playing with two players (12-31; devices not stated). NOT tested: Safari, two separate networks.
+- **Hega:** has a locked-down Linux login on the Mini PC (`hega`, web terminal, 11-22) and an own Tailscale account. The game does not run as `hega` on purpose: that login could read the saved matches, hidden cards included.
+- **Open:** `56d6c05` (clean shutdown when a phone drops off) was pushed after the install and is not deployed. Not tested: a full match between two real phones. `systemd-networkd-wait-online` is failed on the Mini PC; it was already failed before the install.
+- **Close the address:** `bash ~/isle-duel-src/isle-duel/deploy/web-address.sh off` on the Mini PC. Update: `git pull` there, then `bash deploy/install.sh` (needs the sudo password).
+- **Trading state:** not checked today; the 12-26 block below still stands, including its "do first".
 
 ## 2026-12-26 (Sat) — DEPLOYED #193: auto-approve no longer pauses when the owner is away (VM on `e08e72b`)
 
